@@ -29,12 +29,25 @@ section{padding:36px 0;border-bottom:1px solid var(--line)}
 section h2{font-size:28px;margin:0 0 14px}
 </style>
 <header>
-<div class="tag">A Call of Cthulhu Scenario · Player Companion</div>
 <h1>Rum Road</h1>
 <p>Glacier National Park, Montana · September 1920</p>
 </header>
-<nav><a href="#job">The Job</a><a href="#map">Map</a><a href="#law">The Law</a></nav>
+<nav><a href="#arrival">Arrival</a><a href="#job">The Job</a><a href="#map">Map</a><a href="#law">The Law</a><a href="#pregens">Pregens</a></nav>
 <main>
+<section id="arrival">
+<style>.read{font-style:italic;border-left:4px solid var(--red);padding:4px 0 4px 22px;margin:0;font-size:18.5px;line-height:1.75}.read p{margin:0 0 14px}.read p:first-child::first-letter{font-size:3em;line-height:.8;float:left;padding:6px 8px 0 0;color:var(--red);font-style:normal;font-family:'Trebuchet MS',Verdana,sans-serif}</style>
+<h2>Arrival</h2>
+<div class="read">
+<p>The train shudders as you disembark, the iron of the great machine running the length of the long platform. Steam rolls from the growling engine, only to be torn away moments later by an abrupt Montana wind.</p>
+<p>Shielding yourself from the frigid blast, you take a moment to view your surroundings. Divide Junction is little more than a depot: a water tower, a train station, and a handful of weather-worn buildings scattered like forlorn dice.</p>
+<p>North and towards the setting sun, the Rockies rise in a single, incredible wall, stone shoulders rimmed with new snow, so vast and so near that the eye cannot find their edge. Clouds drag along the summits in tattered gray banners, the last of the daylight spilling copper through them.</p>
+<p>To the east and bending north, the prairie runs unfettered, tawny and gold, rippling like an untamed sea.</p>
+<p>Directly north beyond the small settlement, a dark pine forest stands like a guardian in silent wait.</p>
+<p>The wind cuts through your coat with another blast, a promise of snow beneath the scent of woodsmoke. Beside you, the locomotive gives one long, lonely cry, making ready for its departure. The moment is softened by the twinkling of piano keys, and you start towards town.</p>
+<p>The time to make your mark in this land has come.</p>
+</div>
+</section>
+
 <section id="job">
 <style>.job{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:start}.job img{width:100%;border:3px solid var(--brown);box-shadow:0 4px 14px rgba(0,0,0,.35)}.job figcaption{font-size:13px;font-style:italic;text-align:center;color:var(--brown);margin-top:6px}.job figure{margin:0}.card{background:var(--paper2);border:1px solid var(--line);border-left:5px solid var(--red);padding:12px 16px;margin:14px 0}@media(max-width:720px){.job{grid-template-columns:1fr}}</style>
 <h2>The Job</h2>
@@ -82,8 +95,23 @@ section h2{font-size:28px;margin:0 0 14px}
 </tbody></table>
 </section>
 
+<section id="pregens">
+<style>.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.pc{background:var(--paper2);border:1px solid var(--line);border-top:4px solid var(--red);padding:12px 14px}.pc h3{margin:0 0 4px;font-size:15px}.pc .role{font-weight:bold;font-size:14px}.pc .meta{font:12px Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--brown);margin:2px 0 8px}.pc p{margin:0;font-size:14px;line-height:1.5}.pc .pay{margin-top:8px;font-style:italic;color:var(--red)}</style>
+<h2>Pregenerated Characters</h2>
+<p>Choose one of these investigators, or use them as models for your own.</p>
+<div class="pcs">
+<article class="pc"><h3>Mary Spotted Elk</h3><div class="role">Former Agency police officer</div><div class="meta">Female · Age 34</div><p>Raised on the Blackfeet Reservation near Browning. Served on the Agency police until a dispute with the agent. Knows the reservation and its people.</p></article>
+<article class="pc"><h3>Jack "Dutch" Rourke</h3><div class="role">Gunslinger for hire</div><div class="meta">Male · Age 37</div><p>Born in Galway, raised in Butte. Hires out his gun in mining and cattle country.</p></article>
+<article class="pc"><h3>Cora Bell</h3><div class="role">Railway detective (private)</div><div class="meta">Female · Age 36</div><p>Raised in St. Paul. Great Northern "special agent" and former Pinkerton operative.</p></article>
+<article class="pc"><h3>Annie Lindqvist</h3><div class="role">Cowgirl marksman</div><div class="meta">Female · Age 29</div><p>From Choteau. Rodeo sharpshooter and ranch hand.</p></article>
+<article class="pc"><h3>Thomas Wake</h3><div class="role">Newly minted Glacier County deputy</div><div class="meta">Male · Age 26</div><p>A rancher's son from Glacier County. Sworn in last week.</p><p class="pay">Assigned to this job. Fee goes to the county office.</p></article>
+<article class="pc"><h3>Frank Delacroix</h3><div class="role">Federal Prohibition officer</div><div class="meta">Male · Age 40</div><p>Born in New Orleans. Treasury Department, transferred north.</p><p class="pay">Assigned to this job. Cannot accept payment.</p></article>
+<article class="pc"><h3>Dr. Eleanor "Nell" Hartigan</h3><div class="role">Range doctor</div><div class="meta">Female · Age 39</div><p>Raised and trained in Boston. Rides a circuit of ranches and homesteads on horseback, but never this far north.</p></article>
+<article class="pc"><h3>Silas "Ace" McCallum</h3><div class="role">Cowboy gambler, two-gun</div><div class="meta">Male · Age 33</div><p>From Fort Worth. Works the cattle towns and railhead card tables, a pistol on each hip.</p></article>
+</div>
+</section>
+
 </main>
-<footer style="text-align:center;padding:24px;font-size:13px;color:var(--brown)">Rum Road · A Call of Cthulhu scenario · Historical photographs are used for atmosphere. Names and places are fictional.</footer>
 
 <script>
 var PLACES=[
