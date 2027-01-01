@@ -118,7 +118,7 @@
         if (!S.visited.includes(e.arrive)) S.visited.push(e.arrive);
       }
       if (e.stay) { S.stops++; S.subs = 0; }   // spend another stop at the same place
-      if (e.pregen) S.pregen = e.pregen;
+      if (e.pregen) { S.pregen = e.pregen; if (PREGENS[e.pregen] && PREGENS[e.pregen].cash) S.cash = PREGENS[e.pregen].cash; }
       if (e.san) changeSan(e.san, out);
       if (e.cash) changeCash(e.cash, out);
       if (e.clue && !S.clues.includes(e.clue)) {
@@ -372,7 +372,7 @@
       const left = CUSTOM.pool - total();
       const el = $('c-left'); el.textContent = left >= 0 ? '(' + left + ' points left)' : '(' + (-left) + ' over)'; el.classList.toggle('over', left < 0);
       const cls = $('c-class').value; let blurb = '';
-      CUSTOM.classes.forEach(g => g.list.forEach(c => { if (c[0] === cls) blurb = c[1]; }));
+      CUSTOM.classes.forEach(g => g.list.forEach(c => { if (c[0] === cls) blurb = c[1] + ' You start with ' + fmt(CUSTOM.cash[cls] || CONFIG.startCash) + '.'; }));
       $('c-blurb').textContent = smart(blurb);
       $('c-err').textContent = showErr ? problem() : '';
       $('c-go').classList.toggle('not-ready', !!problem());
@@ -384,7 +384,7 @@
       if (problem()) return;
       const skills = {}; inputs.forEach(i => { skills[i.dataset.skill] = parseInt(i.value, 10); });
       const cls = $('c-class').value;
-      S.pregen = 'custom';
+      S.pregen = 'custom'; S.cash = CUSTOM.cash[cls] || CONFIG.startCash;
       S.custom = { name: $('c-name').value.trim().replace(/\s+/g, ' '), cls, role: cls, law: CUSTOM.law.includes(cls), skills };
       enter('arrival');
     });

@@ -175,7 +175,7 @@ const STORY = {
       text: [
         '>Montana, September 1920. The war is two years over, the whole country has gone dry, and a telegram has called you to the end of the line.',
         'You will spend this evening in Divide Junction.',
-        '!Manage your Sanity and your $15.00. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
+        '!Manage your Sanity and your money. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
       ],
       choices: [
         { label: 'Step off the train', goto: 'arrival' }

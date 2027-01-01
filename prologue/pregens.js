@@ -1,20 +1,20 @@
 /* ==========================================================================
    PRE-GENERATED INVESTIGATORS
    Everything that depends on who you play lives here. Load after story.js.
-     PREGENS  id, name, role, law (asked about the badge on arrival), skills
+     PREGENS  id, name, role, law (asked about the badge on arrival), cash (starting money, in cents), skills
    CUSTOM   settings for the "Make your own" investigator (classes, skills, points)
      add()    puts extra choices into an existing scene
      who:     on a choice's requires, the id (or list of ids) that can see it
    ========================================================================== */
 const PREGENS = {
-  mary:  { name: 'Mary Spotted Elk', role: 'Former Agency police officer', skills: { 'Spot Hidden': 70, 'Listen': 70, 'Stealth': 55 } },
-  nell:  { name: 'Dr. Eleanor "Nell" Hartigan', role: 'Range doctor', skills: { 'Psychology': 65, 'Spot Hidden': 65, 'Persuade': 55 } },
-  rourke:{ name: 'Jack "Dutch" Rourke', role: 'Gunslinger for hire', skills: { 'Listen': 60 } },
-  cora:  { name: 'Cora Bell', role: 'Railway detective', skills: { 'Spot Hidden': 65, 'Persuade': 55 } },
-  annie: { name: 'Annie Lindqvist', role: 'Cowgirl marksman', skills: { 'Spot Hidden': 70 } },
-  wake:  { name: 'Thomas Wake', role: 'Glacier County deputy', law: true, skills: {} },
-  frank: { name: 'Frank Delacroix', role: 'Federal Prohibition officer', law: true, skills: { 'Psychology': 55 } },
-  ace:   { name: 'Silas "Ace" McCallum', role: 'Cowboy gambler', skills: { 'Luck': 75, 'Psychology': 60 } }
+  mary:  { name: 'Mary Spotted Elk', role: 'Former Agency police officer', cash: 800, skills: { 'Spot Hidden': 70, 'Listen': 70, 'Stealth': 55 } },
+  nell:  { name: 'Dr. Eleanor "Nell" Hartigan', role: 'Range doctor', cash: 1900, skills: { 'Psychology': 65, 'Spot Hidden': 65, 'Persuade': 55 } },
+  rourke:{ name: 'Jack "Dutch" Rourke', role: 'Gunslinger for hire', cash: 1200, skills: { 'Listen': 60 } },
+  cora:  { name: 'Cora Bell', role: 'Railway detective', cash: 1600, skills: { 'Spot Hidden': 65, 'Persuade': 55 } },
+  annie: { name: 'Annie Lindqvist', role: 'Cowgirl marksman', cash: 900, skills: { 'Spot Hidden': 70 } },
+  wake:  { name: 'Thomas Wake', role: 'Glacier County deputy', law: true, cash: 1000, skills: {} },
+  frank: { name: 'Frank Delacroix', role: 'Federal Prohibition officer', law: true, cash: 1400, skills: { 'Psychology': 55 } },
+  ace:   { name: 'Silas "Ace" McCallum', role: 'Cowboy gambler', cash: 1300, skills: { 'Luck': 75, 'Psychology': 60 } }
 };
 
 /* ---- "Make your own": what the form asks for ----
@@ -37,6 +37,10 @@ const CUSTOM = {
       ['Doctor of Medicine', 'You have sat with the sick and the frightened, and you notice what bodies give away.'] ] }
   ],
   law: ['Police Detective'],                    /* classes that carry a badge */
+  cash: {                                       /* starting money by background, in cents */
+    'Doctor of Medicine': 1900, 'Professor': 1700, 'Antiquarian / Archaeologist': 1500,
+    'Private Investigator': 1400, 'Police Detective': 1200, 'Journalist': 1100, 'Occultist': 1000
+  },
   skills: [
     ['Spot Hidden', 'The small detail everyone else walks past'],
     ['Listen',      'The conversation at the next table'],
