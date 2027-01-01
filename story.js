@@ -160,9 +160,6 @@ const ITEMS = {
 const has = (s, id) => s.clues.includes(id);
 const hasItem = (s, id) => s.items.includes(id);
 const nStops = s => s.stops;
-/* where the player is sleeping tonight (flags set on the lodging scene) */
-const curtainLabel = s => s.flags.lodge_hotel ? 'Let the curtain fall' : s.flags.lodge_bunk ? 'Let the curtain fall and lie back down' : 'Go back to the bench';
-const bedLabel = s => s.flags.lodge_depot ? 'Go back to the bench' : 'Go back to bed';
 
 const STORY = {
   start: 'title',
@@ -175,7 +172,7 @@ const STORY = {
       text: [
         '>Montana, September 1920. The war is two years over, the whole country has gone dry, and a telegram has called you to the end of the line.',
         'You will spend this evening in Divide Junction.',
-        '!Manage your Sanity and your money. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
+        '!Manage your Sanity and your $15.00. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
       ],
       choices: [
         { label: 'Step off the train', goto: 'arrival' }
@@ -1045,32 +1042,32 @@ const STORY = {
       effects: [{ clue: 'pale_light' }],
       sanCheck: { pass: 0, fail: '1', note: 'You have no wish to see it again.' },
       text: s => [
-        (s.flags.lodge_hotel ? 'You lift the edge of the curtain and look out.' : s.flags.lodge_bunk ? 'You ease up beside the cot, push aside the flour-sack curtain on the one small window and look out.' : 'You get up from the bench, step to the depot window and wipe a clear patch in the frosted glass. Kolb does not look up.') + ' The town is black. The yard lamps are out and the tracks shine like two wet knives.',
+        'You lift the edge of the curtain, or crack the door, and look out. The town is black. The yard lamps are out and the tracks shine like two wet knives.',
         has(s, 'pale_light')
           ? 'Far up the northern ridge, the pale light again. It is a little nearer than before, or you imagine that it is. Down in the stockyard, six hundred cattle begin to bawl at once and stop, as though a door had closed. The light lingers on the pines, and goes out.'
           : 'Far up the northern ridge, a pale light. It has no flame, and it does not flicker. It drifts along the dark shoulder of the hill, unhurried, and sinks behind the pines. In the stockyard six hundred cattle begin to bawl at once and stop, as though a door had closed.'
       ],
-      choices: s => [{ label: curtainLabel(s), goto: 'night' }]
+      choices: [{ label: 'Close the curtain', goto: 'night' }]
     },
     eleven_ok: {
       location: 'The West Siding', title: 'Eleven O\'Clock', time: 'Night',
       effects: [{ clue: 'eleven_wagon' }],
-      text: s => [
+      text: [
         'You slip out before eleven and pick your way west along the tracks, keeping to the lee of the water tower and the stacked cordwood.',
         'Just past the last lamp, at the far end of the siding, a wagon waits with its lamps unlit and its team muffled in sacking. Four men lift milk cans down from the bed and swap them with empties from a boxcar marked DAIRY. The cans chink, and a man hisses for quiet. Nobody speaks above a whisper, and nobody looks up.',
         'One of the men is the foreman, Ferrari, and he is counting on his fingers. You count with him: four.',
-        s.flags.lodge_depot ? 'You are back on the bench before the wind changes. Through the wicket, Kolb\'s pencil keeps moving.' : 'You are back in your bed before the wind changes.'
+        'You are back in your bed before the wind changes.'
       ],
-      choices: s => [{ label: bedLabel(s), goto: 'night' }]
+      choices: [{ label: 'Go back to bed', goto: 'night' }]
     },
     eleven_fail: {
       location: 'The West Siding', title: 'Caught Out', time: 'Night',
-      text: s => [
+      text: [
         'You are barely out of the lamplight when a gravel-flat voice says, _"Evening."_',
         'Red Magee, from the Divide House, stands against the cordwood with his hands in his pockets. _"Cold night for walking. I\'d take you back, if I was you. Town gets rough around eleven."_',
-        'He does not lay a hand on you. He does not need to. He walks you all the way back to ' + (s.flags.lodge_depot ? 'the depot door' : 'your door') + ', and waits until it closes.'
+        'He does not lay a hand on you. He does not need to. He walks you all the way back to your door, and waits until it closes.'
       ],
-      choices: s => [{ label: bedLabel(s), goto: 'night' }]
+      choices: [{ label: 'Go back to bed', goto: 'night' }]
     },
 
     /* ------------------------------------------------------------ MORNING */
