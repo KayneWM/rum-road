@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rum Road: Prologue at Divide Junction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="statusbar" aria-label="Investigator status">
+    <div class="stat" id="stat-san">
+      <span class="label">SAN</span>
+      <span class="value" id="san-val">65</span>
+      <span class="meter" aria-hidden="true"><span id="san-bar"></span></span>
+    </div>
+    <div class="stat" id="stat-cash">
+      <span class="label">Cash</span>
+      <span class="value" id="cash-val">$15.00</span>
+    </div>
+    <div class="stat" id="stat-time">
+      <span class="label">Wed., Sept. 8, 1920</span>
+      <span class="value" id="time-val">Dusk</span>
+    </div>
+    <button id="notebook-toggle" class="btn-small" aria-expanded="false" aria-controls="notebook">
+      Notebook <span id="clue-count" class="badge">0</span>
+    </button>
+  </header>
+
+  <main id="layout">
+    <section id="page" aria-live="polite">
+      <div id="location" class="location"></div>
+      <h1 id="title" class="title"></h1>
+      <div id="budget" class="budget" hidden></div>
+      <div id="roll" class="roll" hidden></div>
+      <div id="text" class="prose"></div>
+      <div id="notes" class="notes"></div>
+      <div id="summary" class="summary" hidden></div>
+      <nav id="choices" class="choices" aria-label="Choices"></nav>
+      <footer id="pagefoot">
+        <button id="restart" class="btn-link">Start over</button>
+        <span class="hint">Tip: press 1&ndash;9 to choose</span>
+      </footer>
+    </section>
+
+    <aside id="notebook" aria-label="Field notebook">
+      <div class="nb-head">
+        <h2>Field Notebook</h2>
+        <button id="notebook-close" class="btn-small" aria-label="Close notebook">Close</button>
+      </div>
+      <div class="nb-section">
+        <h3>Clues <span id="nb-clue-n"></span></h3>
+        <ul id="nb-clues" class="nb-list"><li class="empty">Nothing yet.</li></ul>
+      </div>
+      <div class="nb-section">
+        <h3>Belongings</h3>
+        <ul id="nb-items" class="nb-list"></ul>
+      </div>
+      <div class="nb-section">
+        <h3>Evening</h3>
+        <p id="nb-progress" class="nb-progress"></p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="story.js"></script>
+<script src="pregens.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
