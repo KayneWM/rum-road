@@ -2,6 +2,7 @@
    PRE-GENERATED INVESTIGATORS
    Everything that depends on who you play lives here. Load after story.js.
      PREGENS  id, name, role, law (asked about the badge on arrival), skills
+   CUSTOM   settings for the "Make your own" investigator (classes, skills, points)
      add()    puts extra choices into an existing scene
      who:     on a choice's requires, the id (or list of ids) that can see it
    ========================================================================== */
@@ -16,12 +17,45 @@ const PREGENS = {
   ace:   { name: 'Silas "Ace" McCallum', role: 'Cowboy gambler', skills: { 'Luck': 75, 'Psychology': 60 } }
 };
 
+/* ---- "Make your own": what the form asks for ----
+   Only some of these skills are ever rolled in the prologue. The rest are there
+   so the form does not give the game away. Background (class) decides which
+   pre-generated investigators' scenes a custom character can also use (see the
+   `cls` option of scene() below). */
+const CUSTOM = {
+  pool: 360, min: 15, max: 75, step: 5,
+  classes: [
+    { group: 'Investigators & Street Smarts', list: [
+      ['Private Investigator', 'Hired to find what other people would rather keep hidden.'],
+      ['Police Detective', 'A shield, a notebook and a long habit of asking the second question.'],
+      ['Journalist', 'You follow a story where it leads, and you remember every word.'] ] },
+    { group: 'Academics & Occultists', list: [
+      ['Professor', 'Lecture halls, footnotes and a mind that will not leave a puzzle alone.'],
+      ['Antiquarian / Archaeologist', 'Old things, old places, and a feeling for what was buried on purpose.'],
+      ['Occultist', 'You have read the books that the library keeps behind the desk.'] ] },
+    { group: 'Support & Socialites', list: [
+      ['Doctor of Medicine', 'You have sat with the sick and the frightened, and you notice what bodies give away.'] ] }
+  ],
+  law: ['Police Detective'],                    /* classes that carry a badge */
+  skills: [
+    ['Spot Hidden', 'The small detail everyone else walks past'],
+    ['Listen',      'The conversation at the next table'],
+    ['Psychology',  'Knowing when someone is lying, or frightened'],
+    ['Persuade',    'Bringing a stranger round to your side'],
+    ['Stealth',     'Moving through a place unseen and unheard'],
+    ['Luck',        'Plain good fortune'],
+    ['Library Use', 'Records, archives and old newspapers'],
+    ['Ride',        'Staying in the saddle on a bad horse']
+  ]
+};
+const CLS = { police: ['Police Detective'], doctor: ['Doctor of Medicine'], pi: ['Private Investigator'] };
+
 /* ---- clues only one investigator can find ---- */
 Object.assign(CLUES, {
   mary_joseph: { who: 'mary', w: 'Stockyard', t: 'Joseph Many Guns was turned back at the gate', d: 'His last haul to the chalet camp was the last day of August. The camp was packing, the foreman would not let him past, and one watchman stayed behind.' },
   mary_tracks: { who: 'mary', w: 'North Edge', t: 'Heavy loads have been coming down, not going up', d: 'Deep wheel and sidecar ruts run from the pines to the west siding. The loaded tracks point toward town.' },
   mary_bench:  { who: 'mary', w: 'Stockyard', t: 'The animals are facing the chalet bench', d: 'Not simply north. Every head points to one place, the bench where the chalet is rising, ground my people kept from use.' },
-  mary_police: { who: 'mary', w: 'Lock-up', t: 'Crates by night through Barr', d: 'Burkett says the Agency police have too few men to watch Barr, and that heavy crates go through it after dark.' },
+  mary_police: { who: 'mary', w: 'Lock-up', t: 'Crates by night through Barr', d: 'Burkett says there are too few officers to watch Barr, and that heavy crates go through it after dark.' },
   mary_bay:    { who: 'mary', w: 'Livery', t: 'Limestone grit in the bay\'s hooves', d: 'Pale grit packed hard under the shoes. This horse came down off the high limestone, not off the prairie.' },
   mary_light:  { who: 'mary', w: 'Night', t: 'The light moves against the wind', d: 'Marsh fire drifts with the air. A lantern bobs with a walker. This did neither.' },
   doc_wrists:  { who: 'nell', w: 'Lock-up', t: 'Rope burns on the prisoner', d: 'His palms and wrists are raw from hauling. Bottles in straw do not weigh that much.' },
@@ -49,13 +83,24 @@ function add(id, list) {
     return base;
   };
 }
-/* one extra scene plus the choice that leads to it */
+/* one extra scene plus the choice that leads to it
+   who      the pre-gen id who sees it
+   o.cls    (optional) custom-character classes that may also use it
+   o.clsLabel / o.textCls   (optional) wording for the custom version */
 function scene(from, nodeId, who, label, o) {
-  add(from, [Object.assign({ label, goto: nodeId, id: nodeId, once: true, requires: Object.assign({ who }, o.requires) },
-    o.action ? { sub: true } : {}, o.show ? { effects: [{ flag: 'badge_out' }] } : {})]);
+  const extra = Object.assign({}, o.action ? { sub: true } : {}, o.show ? { effects: [{ flag: 'badge_out' }] } : {});
+  const base = { goto: nodeId, id: nodeId, once: true };
+  const list = [Object.assign({ label }, base, extra, { requires: Object.assign({ who }, o.requires) })];
+  if (o.cls) {
+    list.push(Object.assign({ label: o.clsLabel || label }, base, extra, { requires: Object.assign({ cls: o.cls }, o.requires) }));
+    (o.clues || []).forEach(c => { if (CLUES[c] && CLUES[c].who) CLUES[c].cls = o.cls; });
+  }
+  add(from, list);
+  const back = o.back || 'Go on', to = o.to || from;
   STORY.nodes[nodeId] = { location: o.location, title: o.title, time: o.time,
-    effects: (o.clues || []).map(c => ({ clue: c })), text: o.text,
-    choices: [{ label: o.back || 'Go on', goto: o.to || from }] };
+    effects: (o.clues || []).map(c => ({ clue: c })),
+    text: o.textCls ? (s => s.pregen === 'custom' ? o.textCls : o.text) : o.text,
+    choices: typeof back === 'function' ? (s => [{ label: back(s), goto: to }]) : [{ label: back, goto: to }] };
 }
 
 /* ---- choosing who you are ---- */
@@ -64,8 +109,15 @@ STORY.nodes.choose = {
   location: 'Rum Road', title: 'Who stepped off the train?', time: 'Dusk',
   text: ['Play the investigator you will bring to the table. Who you are changes what you can do tonight.'],
   choices: Object.keys(PREGENS).map(id => ({ label: PREGENS[id].name + ', ' + PREGENS[id].role, goto: 'arrival', effects: [{ pregen: id }] }))
+    .concat([{ label: 'Make your own investigator', goto: 'create', tag: 'your own' }])
 };
-STORY.nodes.arrival.choices = s => [{ label: 'Walk into town', goto: PREGENS[s.pregen] && PREGENS[s.pregen].law ? 'badge' : 'hub' }];
+STORY.nodes.create = {
+  location: 'Rum Road', title: 'Make Your Own Investigator', time: 'Dusk',
+  form: true,
+  text: ['Give your investigator a name, a background and a few strengths. A background may open doors tonight that a stranger would find shut.'],
+  choices: [{ label: 'Back to the list of investigators', goto: 'choose' }]
+};
+STORY.nodes.arrival.choices = s => [{ label: 'Walk into town', goto: (window.investigator(s) || {}).law ? 'badge' : 'hub' }];
 STORY.nodes.badge = {
   location: 'Divide Junction, Montana', title: 'Your Badge', time: 'Dusk',
   text: ['A town on the take notices a badge. Worn openly, it will shut some mouths for the night. In your pocket, it can come out when you choose, and once shown it stays known.'],
@@ -95,29 +147,29 @@ scene('edge', 'm_tracks', 'mary', 'Read the ground where the boardwalk ends', { 
 scene('herd', 'm_herd', 'mary', 'Take a sight line along their heads', { clues: ['mary_bench'], location: 'Stockyard', title: 'One Place', back: 'Step away from the fence', to: 'bunk',
   text: ['You stand behind one steer, then another, and line up each head against the skyline. The lines do not run side by side. They meet.',
     'They meet on the high bench above St. Mary Lake. Your people left that ground alone for generations. The railroad is building a hotel on it.'] });
-scene('burkett', 'm_burkett', 'mary', 'Talk to him as one officer to another', { clues: ['mary_police', 'burkett_cahill'], location: 'The Lock-up', title: 'Shop Talk', back: 'Step away from the desk', to: 'lockup',
+scene('burkett', 'm_burkett', 'mary', 'Talk to him as one officer to another', { cls: CLS.police, clsLabel: 'Talk to him as one officer to another', textCls: ['You tell him you carry a detective\'s shield. He pours a second cup without being asked.', '_"Then you know how thin the law runs out here. Nobody can watch Barr. Crates go through it after dark, heavy ones. And a pale, left-handed Texan bought tobacco there in August and rode north. Nobody on either side of the line wants to be the one to stop him."_'], clues: ['mary_police', 'burkett_cahill'], location: 'The Lock-up', title: 'Shop Talk', back: 'Step away from the desk', to: 'lockup',
   text: ['You tell him you wore the Agency police badge at Browning. He pours a second cup without being asked.',
     '_"Then you know how few there are to watch Barr. Crates go through there after dark, heavy ones. And a pale, left-handed Texan bought tobacco there in August and rode north. Nobody on either side of the line wants to be the one to stop him."_'] });
 scene('livery', 'm_bay', 'mary', 'Check the feet of the riderless bay', { action: true, clues: ['mary_bay', 'bay_gelding'], location: 'The Livery Barn', title: 'The Bay\'s Hooves', back: 'Step back into the aisle',
   text: ['You speak to the bay softly until he lets you lift a foot. The barn is warm, but the hair on his legs is stiff and cold.',
     'Packed under the shoe is pale limestone grit. The prairie did not give him that. He came down from the high bench, where the chalet crew has been working.'] });
-scene('window', 'm_light', 'mary', 'Check the light against the wind', { clues: ['mary_light'], location: 'Divide Junction', title: 'Against the Wind', time: 'Night', back: 'Close the curtain', to: 'night',
+scene('window', 'm_light', 'mary', 'Check the light against the wind', { clues: ['mary_light'], location: 'Divide Junction', title: 'Against the Wind', time: 'Night', back: curtainLabel, to: 'night',
   text: ['You watch the smoke from the section house stovepipe, then the light. The smoke lies flat toward the south. The light goes north, steadily, into the teeth of it.'] });
 
 /* ================================================================ NELL */
-scene('lockup', 'n_lip', 'nell', 'Offer to stitch the prisoner\'s split lip', { action: true, clues: ['doc_wrists', 'road_north'], location: 'The Lock-up', title: 'Three Stitches', back: 'Pack your bag',
+scene('lockup', 'n_lip', 'nell', 'Offer to stitch the prisoner\'s split lip', { cls: CLS.doctor, action: true, clues: ['doc_wrists', 'road_north'], location: 'The Lock-up', title: 'Three Stitches', back: 'Pack your bag',
   text: ['Burkett is glad to have it done for free. You clean the lip and turn the man\'s hands to the lamp. Palms torn, wrists burned by rope.',
     'A patient will tell a doctor what he will not tell a deputy. _"It\'s the Road, Doc. West siding, after dark, up through the pines to the line. Loads got heavier this month. Some of the fellows that go up don\'t come back."_'] });
-scene('handcar', 'n_hand', 'nell', 'Ask to see the young man\'s bandaged hand', { clues: ['doc_hand'], location: 'The Siding', title: 'White Fingers', back: 'Tie off the dressing', to: 'handcar',
+scene('handcar', 'n_hand', 'nell', 'Ask to see the young man\'s bandaged hand', { cls: CLS.doctor, clues: ['doc_hand'], location: 'The Siding', title: 'White Fingers', back: 'Tie off the dressing', to: 'handcar',
   text: ['You hold up your bag. He hesitates, then the ache wins and he unwinds the rag. The first two fingers are white and blistered. It is frostbite, after a week of mild afternoons.',
     '_"Little crate. Had a curly mark on it,"_ he says, drawing a spiral in the air. His partner tells him to shut his mouth.'] });
-scene('kolb_talk', 'n_pulse', 'nell', 'Hold the handshake and find his pulse', { clues: ['doc_kolb'], location: 'Great Northern Depot', title: 'Under the Wrist', back: 'Let go of his hand', to: 'kolb_talk',
+scene('kolb_talk', 'n_pulse', 'nell', 'Hold the handshake and find his pulse', { cls: CLS.doctor, clues: ['doc_kolb'], location: 'Great Northern Depot', title: 'Under the Wrist', back: 'Let go of his hand', to: 'kolb_talk',
   text: ['Two fingers slide to his wrist, an old habit. His face is perfectly still. His pulse is galloping. The tips of his fingers are nipped white.',
     'He takes his hand back a little too quickly.'] });
-scene('depot', 'n_crane', 'nell', 'Call on Dr. Crane in the first-aid room', { action: true, clues: ['doc_crane'], location: 'Great Northern Depot', title: 'A Colleague', back: 'Go back to the depot floor',
+scene('depot', 'n_crane', 'nell', 'Call on Dr. Crane in the first-aid room', { cls: CLS.doctor, action: true, clues: ['doc_crane'], location: 'Great Northern Depot', title: 'A Colleague', back: 'Go back to the depot floor',
   text: ['Dr. Amelia Crane is packing gauze between calls, and brightens at the sight of another physician.',
     '_"Burns and rope scars, three or four men this month. Not one gave a name I believed. All paid cash."_ She snaps her bag shut. _"If you go north, take more dressings than you think you need."_'] });
-scene('piano', 'n_thumb', 'nell', 'Change the drover\'s dirty thumb bandage', { clues: ['doc_drover'], location: 'The Divide House', title: 'The Drover\'s Thumb', back: 'Look around the room', to: 'dh',
+scene('piano', 'n_thumb', 'nell', 'Change the drover\'s dirty thumb bandage', { cls: CLS.doctor, clues: ['doc_drover'], location: 'The Divide House', title: 'The Drover\'s Thumb', back: 'Look around the room', to: 'dh',
   text: ['While you dress the thumb, the boy forgets to be careful. With his good hand he draws the skyline in spilled coffee and puts a dot on it.',
     '_"Right there. Over that flat shelf above St. Mary, Doc. It wasn\'t any lantern."_'] });
 
@@ -126,25 +178,25 @@ scene('board', 'r_cahill', 'rourke', 'Think about how you would work, in his boo
   text: ['You have heard of Cahill the way men in your trade hear of one another. He likes height. He gives one warning. He does not shoot for nothing, and he does not dig for gold. If he is here, somebody is paying him.'] });
 scene('magee', 'r_magee', 'rourke', 'Let him see how you wear your gun', { clues: ['gun_strangers', 'strangers'], location: 'The Divide House', title: 'Two of a Kind', back: 'Step away', to: 'dh',
   text: ['Magee\'s eyes drop to your holster and come up friendlier. _"Had two fellers in last week wore theirs like that. Asked when the chalet crew got paid. Not when they\'d be down. When they got paid."_'] });
-scene('depot', 'c_waybill', 'cora', 'Show your company card and ask for the waybills', { action: true, clues: ['cora_waybill', 'milk_cans'], location: 'Great Northern Depot', title: 'Company Business', back: 'Go back to the depot floor',
+scene('depot', 'c_waybill', 'cora', 'Show your company card and ask for the waybills', { cls: CLS.pi, clsLabel: 'Show your license and ask about the waybills', textCls: ['The express clerk reads _Private Investigator_ and frowns. You add that Mr. Pryce of the Great Northern sent for you, and he stands a little straighter. He gives you the book and the room.', 'Sealed milk cans for a dairy in Browning, smelling faintly of rye. And a run of waybills for curio crates, shipper H. Wren, each marked _RR_. Beside a few, someone has drawn a spiral.'], action: true, clues: ['cora_waybill', 'milk_cans'], location: 'Great Northern Depot', title: 'Company Business', back: 'Go back to the depot floor',
   text: ['The express clerk reads _Great Northern, Special Agent_ and stands a little straighter. He gives you the book and the room.',
     'Sealed milk cans for a dairy in Browning, smelling faintly of rye. And a run of waybills for curio crates, shipper H. Wren, each marked _RR_. Beside a few, someone has drawn a spiral.'] });
-scene('hotel', 'c_register', 'cora', 'Tell Mrs. Teague you are on railway business', { action: true, clues: ['register_kral', 'kral_coats'], location: 'The Railhead Hotel', title: 'The Books', back: 'Step away from the desk',
+scene('hotel', 'c_register', 'cora', 'Tell Mrs. Teague you are on railway business', { cls: CLS.pi, clsLabel: 'Tell Mrs. Teague you are here on Mr. Pryce\'s business', action: true, clues: ['register_kral', 'kral_coats'], location: 'The Railhead Hotel', title: 'The Books', back: 'Step away from the desk',
   text: ['She turns the ledger around herself. _"Rooms three and four, J. Kral and crew. Back by the first. Held, unclaimed. Their winter coats are still in my storeroom."_'] });
 scene('livery', 'a_bay', 'annie', 'Go into the stall and settle the riderless bay', { action: true, clues: ['annie_rope', 'bay_gelding'], location: 'The Livery Barn', title: 'Easy, Now', back: 'Step back into the aisle',
   text: ['You have gentled worse. The bay lets you run a hand down his neck and look over the tack hung beside him. The reins are snapped short against a hard knot.',
     'He was tied somewhere, and something frightened him enough to break free. Nobody came to untie him.'] });
-scene('window', 'a_range', 'annie', 'Judge the distance as you would for a shot', { clues: ['annie_range'], location: 'Divide Junction', title: 'Long Range', time: 'Night', back: 'Close the curtain', to: 'night',
+scene('window', 'a_range', 'annie', 'Judge the distance as you would for a shot', { clues: ['annie_range'], location: 'Divide Junction', title: 'Long Range', time: 'Night', back: curtainLabel, to: 'night',
   text: ['You line the light up with the window frame and hold still. It is miles off, up on the high bench, and to show that large at that range it would have to be as big as a barn door.'] });
 scene('dh', 'ace_game', 'ace', 'Sit in on the card game in the back', { action: true, clues: ['ace_cards', 'roadrye'], location: 'The Divide House', title: 'Five-Card Draw', back: 'Cash in and stand up',
   text: ['You lose two small hands on purpose and everyone loves you. Tess Fallon says a handcar went up the line unlit two nights ago. _"Road business,"_ she says, and shuts her mouth.',
     'The cattle buyer grumbles happily that Road rye has come down in price this week. Somebody has plenty on the way.'] });
 scene('maggie', 'ace_read', 'ace', 'Raise her a question about "road rye"', { clues: ['maggie_road'], location: 'The Divide House', title: 'Her Tell', back: 'Step away', to: 'dh',
   text: ['You drop the words lightly and watch the rag, not the face. It stops for half a beat. She knows what the Road is, and she knows you saw.'] });
-scene('lockup', 'w_badge', 'wake', 'Show Burkett your deputy\'s badge', { action: true, show: true, clues: ['wake_wed', 'fines_paid'], location: 'The Lock-up', title: 'Brother Officer', back: 'Step away from the desk',
+scene('lockup', 'w_badge', 'wake', 'Show Burkett your deputy\'s badge', { cls: CLS.police, clsLabel: 'Show Burkett your detective\'s badge', textCls: ['Burkett looks at the badge, and at the city stamped on it. He slides the ledger across: liquor arrests, each fine paid at dawn by _M. Doyle_.', '_"Since we are in the same line. I\'ve been advised to stay clear of the west siding Wednesday nights. I take the advice."_'], action: true, show: true, clues: ['wake_wed', 'fines_paid'], location: 'The Lock-up', title: 'Brother Officer', back: 'Step away from the desk',
   text: ['Burkett looks at the badge, and at how new it is. He slides the ledger across: liquor arrests, each fine paid at dawn by _M. Doyle_.',
     '_"Since you\'ll be learning the job. I\'ve been advised to stay clear of the west siding Wednesday nights. I take the advice."_'] });
-scene('hostler', 'w_hostler', 'wake', 'Show your badge and ask about strange horses', { show: true, clues: ['strangers_gone'], location: 'The Livery Barn', title: 'County Business', back: 'Step back into the aisle', to: 'livery',
+scene('hostler', 'w_hostler', 'wake', 'Show your badge and ask about strange horses', { cls: CLS.police, clsLabel: 'Show your badge and ask about strange horses', show: true, clues: ['strangers_gone'], location: 'The Livery Barn', title: 'County Business', back: 'Step back into the aisle', to: 'livery',
   text: ['Reddick squints at the badge and shrugs. _"Two strangers. Paid a week ahead, then walked out north along the tracks at night with packs and rifles. Horses are still here."_'] });
 scene('depot', 'f_cans', 'frank', 'Show your commission and have a milk can opened', { action: true, show: true, clues: ['fed_cans', 'milk_cans'], location: 'Great Northern Depot', title: 'Federal Business', back: 'Go back to the depot floor',
   text: ['The clerk reads the card twice and fetches a pry bar. Rye, and plenty of it. One can rings wrong: under a false bottom is an empty space, and a spiral scratched into the tin.',

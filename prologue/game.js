@@ -47,7 +47,7 @@
   /* -------------------------------------------------------------- state */
   function newState() {
     return {
-      node: 'title', pregen: null, san: CONFIG.startSan, cash: CONFIG.startCash,
+      node: 'title', pregen: null, custom: null, san: CONFIG.startSan, cash: CONFIG.startCash,
       clues: [], items: [], flags: {}, visited: [],
       stops: 0,          // full choices spent so far
       here: null,        // id of the location the player is at (null = street)
@@ -65,7 +65,11 @@
   /* ---------------------------------------------------------- requirements */
   function meets(req, s) {
     if (!req) return true;
-    if (req.who && ![].concat(req.who).includes(s.pregen)) return false;
+    if (req.who || req.cls) {            // a pre-gen, or a custom character of a matching class
+      const byWho = req.who && [].concat(req.who).includes(s.pregen);
+      const byCls = req.cls && s.pregen === 'custom' && s.custom && [].concat(req.cls).includes(s.custom.cls);
+      if (!byWho && !byCls) return false;
+    }
     if (req.clue && !s.clues.includes(req.clue)) return false;
     if (req.notClue && s.clues.includes(req.notClue)) return false;
     if (req.item && !s.items.includes(req.item)) return false;
@@ -138,7 +142,7 @@
 
   /* ------------------------------------------------------------ dice rolls */
   function skillCheck(skill, hard) {
-    const own = S.pregen && PREGENS[S.pregen].skills[skill];
+    const me = investigator(S), own = me && me.skills[skill];
     const base = own || SKILLS[skill] || 50, target = hard ? Math.floor(base / 2) : base;
     const die = d100(); const ok = die <= target;
     return { kind: 'skill', skill, target, hard: !!hard, die, ok, extreme: die <= Math.floor(target / 5) };
@@ -188,6 +192,7 @@
   }
 
   /* -------------------------------------------------------------- render */
+  function rankFor(n) { return n >= 7 ? 'Sharp-eyed. You missed very little.' : n >= 5 ? 'Observant. The town has told you a good deal.' : n >= 3 ? 'Careful. There is more to find.' : 'Green. Divide Junction kept most of its secrets.'; }
   function timeLabel(node) {
     if (node.time) return node.time;
     const idx = S.here ? S.stops - 1 : S.stops;
@@ -259,17 +264,22 @@
     const sm = $('summary');
     if (node.end) {
       const total = clueTotal(), n = S.clues.length;
-      const rank = n >= 7 ? 'Sharp-eyed. You missed very little.' : n >= 5 ? 'Observant. The town has told you a good deal.' : n >= 3 ? 'Careful. There is more to find.' : 'Green. Divide Junction kept most of its secrets.';
+      const rank = rankFor(n);
       sm.hidden = false;
       sm.innerHTML = '<h3>End of the Prologue</h3>' + '<div><b>' + esc(who()) + '</b></div>' +
         '<div>Clues: <b>' + n + ' / ' + total + '</b> &nbsp; Sanity: <b>' + S.san + ' / ' + CONFIG.maxSan + '</b> &nbsp; Cash: <b>' + fmt(S.cash) + '</b></div>' +
         '<div style="margin-top:6px"><em>' + esc(rank) + '</em></div>' +
         (n ? '<ul>' + S.clues.map(c => '<li>' + esc(CLUES[c].t) + '</li>').join('') + '</ul>' : '');
       sm.innerHTML += '<div class="sum-actions"><button type="button" class="btn-small" id="sum-copy">Copy summary</button> ' +
-        '<button type="button" class="btn-small" id="sum-save">Save as text file</button> <span id="sum-msg" class="sum-msg"></span></div>';
+        '<button type="button" class="btn-small" id="sum-save">Save as text file</button> ' +
+        '<button type="button" class="btn-small" id="sum-pic">Save as picture</button> <span id="sum-msg" class="sum-msg"></span></div>';
       $('sum-copy').addEventListener('click', copySummary);
       $('sum-save').addEventListener('click', saveSummary);
+      $('sum-pic').addEventListener('click', savePicture);
     } else { sm.hidden = true; sm.innerHTML = ''; }
+
+    // character form (Make your own)
+    if (node.form) renderForm(); else { $('form').hidden = true; $('form').innerHTML = ''; }
 
     // choices
     const nav = $('choices'); nav.innerHTML = '';
@@ -282,7 +292,7 @@
       let html = '<span class="key">' + (i + 1) + '.</span><span class="body">' + fmtText(c.label) + '</span>';
       if (c.check) html += '<span class="tag roll">' + esc(c.check.skill) + (c.check.hard ? ' (hard)' : '') + '</span>';
       if (c.cost) html += '<span class="tag cost">' + fmt(c.cost) + '</span>';
-      if (c.requires && c.requires.who) html += '<span class="tag new">' + esc(PREGENS[S.pregen].role) + '</span>';
+      if (c.requires && (c.requires.who || c.requires.cls) && investigator(S)) html += '<span class="tag new">' + esc(investigator(S).role) + '</span>';
       if (c.tag) html += '<span class="tag' + (/notebook|belongings/.test(c.tag) ? ' new' : '') + '">' + esc(c.tag) + '</span>';
       b.innerHTML = html;
       if (!off) b.addEventListener('click', () => choose(c));
@@ -330,9 +340,131 @@
     } catch (e) { sumMsg('Save failed. Use Copy instead.'); }
   }
 
+
+  /* ------------------------------------------------ "Make your own" investigator */
+  function renderForm() {
+    const f = $('form');
+    const opts = CUSTOM.classes.map(g => '<optgroup label="' + esc(g.group) + '">' +
+      g.list.map(c => '<option value="' + esc(c[0]) + '">' + esc(c[0]) + '</option>').join('') + '</optgroup>').join('');
+    const rows = CUSTOM.skills.map((k, i) =>
+      '<div class="crow"><label for="c-sk' + i + '"><span class="cname">' + esc(k[0]) + '</span><span class="chint">' + esc(k[1]) + '</span></label>' +
+      '<input type="number" id="c-sk' + i + '" data-skill="' + esc(k[0]) + '" min="' + CUSTOM.min + '" max="' + CUSTOM.max + '" step="' + CUSTOM.step + '" value="' + Math.floor(CUSTOM.pool / CUSTOM.skills.length) + '" inputmode="numeric"></div>').join('');
+    f.innerHTML =
+      '<form id="cform" novalidate autocomplete="off">' +
+      '<div class="cfield"><label for="c-name">Name</label><input type="text" id="c-name" maxlength="40" placeholder="Your investigator\'s name"></div>' +
+      '<div class="cfield"><label for="c-class">Background</label><select id="c-class"><option value="">Choose a background</option>' + opts + '</select><p id="c-blurb" class="cblurb"></p></div>' +
+      '<fieldset class="cskills"><legend>Strengths <span id="c-left" class="cleft"></span></legend>' +
+      '<p class="cblurb">Each runs from ' + CUSTOM.min + ' to ' + CUSTOM.max + '. You have ' + CUSTOM.pool + ' points to share among them all, so no one is good at everything.</p>' + rows + '</fieldset>' +
+      '<p id="c-err" class="cerr" role="alert"></p>' +
+      '<button type="submit" id="c-go" class="cgo">Begin as this investigator</button></form>';
+    f.hidden = false;
+    const inputs = [...f.querySelectorAll('input[data-skill]')];
+    const total = () => inputs.reduce((t, i) => t + (parseInt(i.value, 10) || 0), 0);
+    const problem = () => {
+      if (!$('c-name').value.trim()) return 'Give your investigator a name.';
+      if (!$('c-class').value) return 'Choose a background.';
+      for (const i of inputs) { const v = parseInt(i.value, 10);
+        if (isNaN(v) || v < CUSTOM.min || v > CUSTOM.max) return i.dataset.skill + ' must be between ' + CUSTOM.min + ' and ' + CUSTOM.max + '.'; }
+      if (total() > CUSTOM.pool) return 'You are ' + (total() - CUSTOM.pool) + ' points over. Lower something.';
+      return '';
+    };
+    const refresh = (showErr) => {
+      const left = CUSTOM.pool - total();
+      const el = $('c-left'); el.textContent = left >= 0 ? '(' + left + ' points left)' : '(' + (-left) + ' over)'; el.classList.toggle('over', left < 0);
+      const cls = $('c-class').value; let blurb = '';
+      CUSTOM.classes.forEach(g => g.list.forEach(c => { if (c[0] === cls) blurb = c[1]; }));
+      $('c-blurb').textContent = smart(blurb);
+      $('c-err').textContent = showErr ? problem() : '';
+      $('c-go').classList.toggle('not-ready', !!problem());
+    };
+    f.addEventListener('input', () => refresh(false));
+    f.addEventListener('change', () => refresh(false));
+    $('cform').addEventListener('submit', e => {
+      e.preventDefault(); refresh(true);
+      if (problem()) return;
+      const skills = {}; inputs.forEach(i => { skills[i.dataset.skill] = parseInt(i.value, 10); });
+      const cls = $('c-class').value;
+      S.pregen = 'custom';
+      S.custom = { name: $('c-name').value.trim().replace(/\s+/g, ' '), cls, role: cls, law: CUSTOM.law.includes(cls), skills };
+      enter('arrival');
+    });
+    refresh(false);
+  }
+
+  /* ------------------------------------------------ summary as a picture */
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text).split(' '), lines = []; let line = '';
+    words.forEach(w => { const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  // Draws the end-of-prologue box the way the reader sees it on the page.
+  function drawSummary() {
+    const sc = 2, W = 640, pad = 26, type = "'Special Elite','American Typewriter','Courier New',monospace";
+    const total = clueTotal(), n = S.clues.length;
+    const rank = rankFor(n);
+    const list = S.clues.map(id => smart(CLUES[id].t));
+    const mk = () => { const c = document.createElement('canvas'); c.width = W * sc; c.height = 10; return c; };
+    // pass 1 measures the height, pass 2 draws
+    let H = 0;
+    for (let pass = 0; pass < 2; pass++) {
+      const c = pass ? Object.assign(document.createElement('canvas'), { width: W * sc, height: Math.ceil(H * sc) }) : mk();
+      const x = c.getContext('2d'); x.scale(sc, sc); x.textBaseline = 'alphabetic';
+      if (pass) {
+        const grd = x.createRadialGradient(W * .3, 0, 10, W * .3, 0, W);
+        grd.addColorStop(0, '#efe1bd'); grd.addColorStop(.55, '#e6d6b0'); grd.addColorStop(1, '#d9c79a');
+        x.fillStyle = grd; x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#5a4530'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, W - 3, H - 3);
+      }
+      let y = pad + 12;
+      x.fillStyle = '#8a2b1f'; x.font = '15px ' + type; if ('letterSpacing' in x) x.letterSpacing = '2px';
+      x.fillText('END OF THE PROLOGUE', pad, y); if ('letterSpacing' in x) x.letterSpacing = '0px';
+      const nm = who();
+      if (nm) { y += 30; x.fillStyle = '#2a1d12'; x.font = 'bold 18px ' + type;
+        wrapLines(x, nm, W - pad * 2).forEach((l, i) => { if (i) y += 24; x.fillText(l, pad, y); }); }
+      y += 30; let px = pad;
+      [['Clues: ', n + ' / ' + total], ['   Sanity: ', S.san + ' / ' + CONFIG.maxSan], ['   Cash: ', fmt(S.cash)]].forEach(pair => {
+        x.fillStyle = '#2a1d12'; x.font = '18px ' + type; x.fillText(pair[0], px, y); px += x.measureText(pair[0]).width;
+        x.font = 'bold 18px ' + type; x.fillText(pair[1], px, y); px += x.measureText(pair[1]).width; });
+      y += 30; x.font = 'italic 18px ' + type; x.fillStyle = '#2a1d12';
+      wrapLines(x, rank, W - pad * 2).forEach((l, i) => { if (i) y += 24; x.fillText(l, pad, y); });
+      y += 10; x.font = '16px ' + type;
+      list.forEach(t => { const ls = wrapLines(x, t, W - pad * 2 - 26);
+        y += 26; x.beginPath(); x.arc(pad + 8, y - 5, 2.4, 0, 7); x.fill();
+        ls.forEach((l, i) => { if (i) y += 22; x.fillText(l, pad + 24, y); }); });
+      H = y + pad;
+      if (pass) return c;
+    }
+  }
+  function savePicture() {
+    const go = () => {
+      try {
+        drawSummary().toBlob(b => {
+          const url = URL.createObjectURL(b), a = document.createElement('a');
+          a.href = url; a.download = 'rum-road-prologue-summary.png';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000); sumMsg('Saved.');
+        }, 'image/png');
+      } catch (e) { sumMsg('Could not make the picture. Use Copy instead.'); }
+    };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load("16px 'Special Elite'"), document.fonts.load("bold 18px 'Special Elite'"), document.fonts.load("italic 18px 'Special Elite'")]).then(go, go);
+    } else go();
+  }
+
   // clues this investigator could find
-  function clueTotal() { return Object.keys(CLUES).filter(id => !CLUES[id].who || CLUES[id].who === S.pregen).length; }
-  function who() { return S.pregen ? smart(PREGENS[S.pregen].name + ', ' + PREGENS[S.pregen].role) : ''; }
+  function clueTotal() {
+    return Object.keys(CLUES).filter(id => {
+      const c = CLUES[id];
+      if (!c.who) return true;
+      if (S.pregen === 'custom') return !!(c.cls && S.custom && c.cls.includes(S.custom.cls));
+      return c.who === S.pregen;
+    }).length;
+  }
+  // the player's investigator: a pre-gen, or the custom character
+  function investigator(s) { return s.pregen === 'custom' ? s.custom : (s.pregen ? PREGENS[s.pregen] : null); }
+  window.investigator = investigator;
+  function who() { const me = investigator(S); return me ? smart(me.name + ', ' + me.role) : ''; }
 
   function renderNotebook() {
     const n = S.clues.length;
@@ -372,6 +504,7 @@
     $('notebook-close').addEventListener('click', () => toggleNotebook(false));
     document.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target || {}).tagName)) return;
       if (/^[1-9]$/.test(e.key)) {
         const btns = $('choices').querySelectorAll('.choice');
         const b = btns[+e.key - 1]; if (b && !b.disabled) b.click();

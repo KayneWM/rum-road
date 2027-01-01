@@ -146,3 +146,31 @@ body{
 .sum-actions{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .summary .btn-small{color:var(--ink);background:var(--paper);border-color:var(--ink-soft);display:inline-block}
 .sum-msg{font-size:.8rem;color:var(--green)}
+
+/* ---------- make your own investigator ---------- */
+.cform{margin:6px 0 4px;font-family:var(--type);color:var(--ink)}
+.cform[hidden]{display:none}
+.cfield{margin:0 0 16px}
+.cfield>label,.cskills legend{display:block;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
+.cform input[type=text],.cform select,.cform input[type=number]{
+  font-family:var(--type);font-size:1rem;color:var(--ink);background:rgba(255,255,255,.35);
+  border:1px solid var(--ink-soft);padding:8px 10px;border-radius:0;width:100%}
+.cform input:focus,.cform select:focus{outline:2px solid var(--gold);outline-offset:1px;background:rgba(255,255,255,.55)}
+.cblurb{font-family:var(--narr);font-style:italic;font-size:1rem;margin:6px 0 0;color:var(--ink-soft);min-height:1.2em}
+.cskills{border:1px dashed var(--ink-soft);padding:12px 16px 6px;margin:0 0 14px;background:rgba(90,60,20,.06)}
+.cskills legend{padding:0 8px;margin:0}
+.cleft{letter-spacing:.04em;text-transform:none;color:var(--green);font-size:.9rem}
+.cleft.over{color:var(--red)}
+.crow{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.crow label{flex:1;display:block}
+.crow .cname{display:block;font-size:1rem}
+.crow .chint{display:block;font-family:var(--narr);font-style:italic;font-size:.9rem;color:var(--ink-soft)}
+.crow input[type=number]{width:84px;text-align:center}
+.cerr{min-height:1.3em;margin:0 0 8px;color:var(--red);font-size:.92rem}
+.cgo{
+  font-family:var(--narr);font-size:1.12rem;color:#f0e4c4;cursor:pointer;width:100%;text-align:center;
+  background:linear-gradient(180deg,#34404a,#262e35);border:1px solid #111;border-left:6px solid var(--gold);padding:11px 16px;
+  box-shadow:0 2px 0 #0d1012, inset 0 0 0 1px rgba(230,214,176,.12)}
+.cgo:hover,.cgo:focus-visible{background:linear-gradient(180deg,#3f4d59,#2d3740);outline:none}
+.cgo.not-ready{opacity:.6}
+.cskills>.cblurb{margin:0 0 14px}
