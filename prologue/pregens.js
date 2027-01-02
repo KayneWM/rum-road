@@ -72,17 +72,17 @@ Object.assign(CLUES, {
   mary_bench:  { who: 'mary', w: 'Stockyard', t: 'The animals are facing the chalet bench', d: 'Not simply north. Every head points to one place, the bench where the chalet is rising, ground my people kept from use.' },
   mary_police: { who: 'mary', w: 'Lock-up', t: 'Crates by night through Barr', d: 'Burkett says there are too few officers to watch Barr, and that heavy crates go through it after dark.' },
   mary_bay:    { who: 'mary', w: 'Livery', t: 'Limestone grit in the bay\'s hooves', d: 'Pale grit packed hard under the shoes. This horse came down off the high limestone, not off the prairie.' },
-  mary_light:  { who: 'mary', w: 'Night', t: 'The lights move against the wind', d: 'Marsh fire drifts with the air. A lantern bobs with a walker. These did neither.' },
+  mary_light:  { who: 'mary', w: 'Night', t: 'The light moves against the wind', d: 'Marsh fire drifts with the air. A lantern bobs with a walker. This did neither.' },
   doc_wrists:  { who: 'nell', w: 'Lock-up', t: 'Rope burns on the prisoner', d: 'His palms and wrists are raw from hauling. Bottles in straw do not weigh that much.' },
   doc_hand:    { who: 'nell', w: 'Siding', t: 'Frostbite in a warm week', d: 'The young handcar man\'s fingers are frostbitten. He got it lifting a small crate marked with a spiral.' },
   doc_kolb:    { who: 'nell', w: 'Depot', t: 'Kolb\'s calm is an act', d: 'His pulse was racing under a still face, and his fingertips are nipped white.' },
   doc_crane:   { who: 'nell', w: 'Depot', t: 'Dr. Crane\'s recent patients', d: 'Crane has been stitching men with burns and rope scars who give false names and pay cash.' },
-  doc_drover:  { who: 'nell', w: 'Divide House', t: 'Where the lights went', d: 'Once his thumb was dressed, the drover drew it: the string of lights was headed for the high bench above St. Mary.' },
+  doc_drover:  { who: 'nell', w: 'Divide House', t: 'Where the light went', d: 'Once his thumb was dressed, the drover drew it: the light was headed for the high bench above St. Mary.' },
   gun_cahill:  { who: 'rourke', w: 'Depot', t: 'How Cahill works', d: 'Cahill takes the high ground, gives one warning, and never works without a paymaster. Somebody hired him.' },
   gun_strangers:{ who: 'rourke', w: 'Divide House', t: 'The strangers were hired guns', d: 'Magee says they wore their holsters low and were hunting a Texan on a pale horse. Road men, sent after someone.' },
   cora_waybill:{ who: 'cora', w: 'Depot', t: 'RR waybills to Chicago', d: 'Company waybills for curio crates, shipper H. Wren, each with a small "RR" in the corner. Some have a spiral too.' },
   annie_rope:  { who: 'annie', w: 'Livery', t: 'The bay broke loose from a tie', d: 'The reins snapped against a fixed knot. Someone tied that horse up and never came back for it.' },
-  annie_range: { who: 'annie', w: 'Night', t: 'The lights are far off and large', d: 'Judging them like a long shot: they are miles out, headed for the high bench, and each far bigger than any lamp.' },
+  annie_range: { who: 'annie', w: 'Night', t: 'The light is far off and large', d: 'Judging it like a long shot: it is miles out, headed for the high bench, and far bigger than any lamp.' },
   ace_cards:   { who: 'ace', w: 'Divide House', t: 'Talk at the card table', d: 'Fallon says a handcar went up the line unlit two nights ago. A cattle buyer says Road whiskey just got cheap: more is coming.' },
   wake_wed:    { who: 'wake', w: 'Lock-up', t: 'Wednesdays at the southeast siding', d: 'Burkett admits she has been advised to stay away from the southeast siding on Wednesday nights. Today is Wednesday.' },
   fed_cans:    { who: 'frank', w: 'Depot', t: 'An empty crate marked with a spiral', d: 'Rye in the milk cans. Behind them, an empty curio crate marked RR with a spiral beside it. Whatever it held was not whiskey.' },
@@ -170,8 +170,8 @@ scene('burkett', 'm_burkett', 'mary', 'Talk to him as one officer to another', {
 scene('livery', 'm_bay', 'mary', 'Check the feet of the riderless bay', { action: true, clues: ['mary_bay', 'bay_gelding'], location: 'The Livery Barn', title: 'The Bay\'s Hooves', back: 'Step back into the aisle',
   text: ['You speak to the bay softly until he lets you lift a foot. The barn is warm, but the hair on his legs is stiff and cold.',
     'Packed under the shoe is pale limestone grit. The prairie did not give him that. He came down from the high bench, where the chalet crew has been working.'] });
-scene('window', 'm_light', 'mary', 'Check the lights against the wind', { clues: ['mary_light'], location: 'Divide Junction', title: 'Against the Wind', time: 'Night', back: curtainLabel, to: 'night',
-  text: ['You watch the smoke from the section house stovepipe, then the lights. The smoke lies flat toward the southeast. The lights go northwest, steadily, into the teeth of it.'] });
+scene('window', 'm_light', 'mary', 'Check the light against the wind', { clues: ['mary_light'], location: 'Divide Junction', title: 'Against the Wind', time: 'Night', back: curtainLabel, to: 'night',
+  text: ['You watch the smoke from the section house stovepipe, then the light. The smoke lies flat toward the south. The light goes north, steadily, into the teeth of it.'] });
 
 /* ================================================================ NELL */
 scene('lockup', 'n_lip', 'nell', 'Offer to stitch the prisoner\'s split lip', { cls: CLS.doctor, action: true, clues: ['doc_wrists', 'road_north'], location: 'The Lock-up', title: 'Three Stitches', back: 'Pack your bag',
@@ -187,8 +187,8 @@ scene('depot', 'n_crane', 'nell', 'Call on Dr. Crane in the first-aid room', { c
   text: ['Dr. Amelia Crane is packing gauze between calls, and brightens at the sight of another physician.',
     '_"Burns and rope scars, three or four men this month. Not one gave a name I believed. All paid cash."_ She snaps her bag shut. _"If you go north, take more dressings than you think you need."_'] });
 scene('piano', 'n_thumb', 'nell', 'Change the drover\'s dirty thumb bandage', { cls: CLS.doctor, clues: ['doc_drover'], location: 'The Divide House', title: 'The Drover\'s Thumb', back: 'Look around the room', to: 'dh',
-  text: ['While you dress the thumb, the boy forgets to be careful. With his good hand he draws the skyline in spilled coffee, then a dotted line climbing it.',
-    '_"Right up there. Onto that flat shelf above St. Mary, Doc, one after another. Wasn\'t any lantern."_'] });
+  text: ['While you dress the thumb, the boy forgets to be careful. With his good hand he draws the skyline in spilled coffee, then a line climbing it.',
+    '_"Right up there. Onto that flat shelf above St. Mary, Doc, all by itself. Wasn\'t any lantern."_'] });
 
 /* ============================================================== OTHERS */
 scene('board', 'r_cahill', 'rourke', 'Think about how you would work, in his boots', { clues: ['gun_cahill'], location: 'Great Northern Depot', title: 'Professional Courtesy', back: 'Go back to the depot floor', to: 'depot',
@@ -204,7 +204,7 @@ scene('livery', 'a_bay', 'annie', 'Go into the stall and settle the riderless ba
   text: ['You have gentled worse. The bay lets you run a hand down his neck and look over the tack hung beside him. The reins are snapped short against a hard knot.',
     'He was tied somewhere, and something frightened him enough to break free. Nobody came to untie him.'] });
 scene('window', 'a_range', 'annie', 'Judge the distance as you would for a shot', { clues: ['annie_range'], location: 'Divide Junction', title: 'Long Range', time: 'Night', back: curtainLabel, to: 'night',
-  text: ['You line the last light up with the window frame and hold still. It is miles off, headed for the high bench, and to show that large at that range it would have to be as big as a barn door.'] });
+  text: ['You line the light up with the window frame and hold still. It is miles off, headed for the high bench, and to show that large at that range it would have to be as big as a barn door.'] });
 scene('dh', 'ace_game', 'ace', 'Sit in on the card game in the back', { action: true, clues: ['ace_cards', 'roadrye'], location: 'The Divide House', title: 'Five-Card Draw', back: 'Cash in and stand up',
   text: ['You lose two small hands on purpose and everyone loves you. Tess Fallon says a handcar went up the line unlit two nights ago. _"Road business,"_ she says, and shuts her mouth.',
     'The cattle buyer grumbles happily that Road rye has come down in price this week. Somebody has plenty on the way.'] });

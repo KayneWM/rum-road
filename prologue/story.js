@@ -78,15 +78,15 @@ const CLUES = {
                  d: 'Red Magee says two road-worn strangers asked in the tavern about a Texan on a pale horse, and whether "the Road" was still running south of here.' },
   maggie_road: { t: 'Maggie Doyle knows what the Road is', w: 'Divide House',
                  d: 'When I said "Road rye," Maggie went still, then smiled too quickly. She kept her hands busy and told me to drink my coffee.' },
-  stampede:    { t: 'The herd bolted from a string of lights', w: 'Divide House',
-                 d: 'A drover says the herd stampeded three nights back, at Birch Creek, from a string of low pale lights drifting northwest against the wind.' },
+  stampede:    { t: 'The herd bolted from a light', w: 'Divide House',
+                 d: 'A drover says the herd stampeded three nights back, at Birch Creek, from a single low, pale light drifting north against the wind.' },
   /* ---- General store */
   kral_order:  { t: 'An uncollected order for J. Kral', w: 'General Store',
                  d: 'A crate of supplies has sat behind the counter for weeks, marked for "J. Kral, foreman, chalet crew." The crew never came through town to collect it.' },
   clay_wed:    { t: 'The freighters\' day names: Clay is Wednesday', w: 'General Store',
                  d: 'Teamsters use Abe, Bess, Clay, Dora, Eli, Fay and Gus for Monday through Sunday on their tally slips. Clay is Wednesday: today.' },
-  old_light:   { t: 'Old Hobe has counted the lights too', w: 'General Store',
-                 d: 'An old-timer has seen low pale lights twice this month, going northwest toward the mountains in a string. The last time he counted nine. He says never to follow them.' },
+  old_light:   { t: 'Old Hobe has seen the light too', w: 'General Store',
+                 d: 'An old-timer has seen a low pale light twice this month, going north toward the mountains, always alone. He says never to follow it.' },
   crate_slip:  { t: 'Kral\'s crate is untouched and the crew is a week late', w: 'General Store',
                  d: 'The packing slip inside J. Kral\'s crate reads "HOLD. Crew returning by Sept. 1. Winter supply to follow." The powder tin is still sealed. The crew is a week overdue.' },
   /* ---- Bunkhouse and stockyard */
@@ -96,8 +96,8 @@ const CLUES = {
                  d: 'A section hand began a sentence about "the Road," and his friend silenced him with an elbow. Nobody would say more.' },
   slate:       { t: 'The slate by the bunkhouse door', w: 'Bunkhouse',
                  d: '"Beef 9, Hogs 11" in chalk, rewritten each evening. The section hands read it before they speak to anyone.' },
-  cattle_north:{ t: 'The cattle all face northwest', w: 'Stockyard',
-                 d: 'Six hundred head penned for the night, and every one of them stands with its head turned northwest, toward the mountains, silent.' },
+  cattle_north:{ t: 'The cattle all face north', w: 'Stockyard',
+                 d: 'Six hundred head penned for the night, and every one of them stands with its head turned north, toward the mountains, silent.' },
   ferrari_road:{ t: '"Is the Road open?"', w: 'Bunkhouse',
                  d: 'The section foreman, Dominic Ferrari, asked this of two men off a handcar. They nodded. Nobody in earshot reacted at all.' },
   tin_slip:    { t: 'A slip in a tobacco tin', w: 'Bunkhouse',
@@ -139,8 +139,8 @@ const CLUES = {
   prints_north:{ t: 'Frost-rimmed prints that start in mid-pasture', w: 'North Edge',
                  d: 'My torch found boot prints rimmed in white that begin in open ground, with nothing leading to them, and go into the pines. Nothing comes back.' },
   /* ---- Night */
-  pale_light:  { t: 'Nine pale lights drifting northwest', w: 'Night',
-                 d: 'A string of soft, sourceless lights drifted low toward the mountains, against the wind, where no road or trail runs. I counted nine.' },
+  pale_light:  { t: 'A single pale light drifting north', w: 'Night',
+                 d: 'One soft, sourceless light drifted low toward the mountains, against the wind, where no road or trail runs. Something cold settled in my stomach.' },
   eleven_wagon:{ t: 'Kolb waits at the siding', w: 'Night',
                  d: 'At eleven, section hands shifted milk cans at the southeast siding. Kolb stood apart with an unlit lantern, checking his watch, waiting for something that never came.' }
 };
@@ -250,7 +250,7 @@ const STORY = {
       text: [
         'You are crossing the mud between buildings when the wind drops, all at once. It does not fade. It stops, as if a hand had been laid over the world\'s mouth.',
         'In the silence you can hear your own boots, a horse shifting in the livery, a lamp-chimney ticking as it cools. The pines to the north are perfectly still.',
-        'Then, low to the northwest, where no road or trail runs, a string of pale lights. They are not lanterns. They have no flame, and they do not flicker. One behind another they drift toward the mountains, against the wind, and sink behind the pines. You count nine.',
+        'Then, low to the north, where no road or trail runs, a single pale light. It is not a lantern. It has no flame, and it does not flicker. It drifts toward the mountains, against the wind, unhurried, the way a man walks who knows every step, and sinks behind the pines.',
         'The wind returns. A dog somewhere begins to howl, and is shouted down.'
       ],
       choices: [
@@ -478,7 +478,7 @@ const STORY = {
       effects: [{ clue: 'stampede' }],
       text: [
         'A railroader with a cigar in the corner of his mouth is playing _Beautiful Ohio_ with more spirit than skill. Three drovers on the bench below the window, gray with trail dust, nurse their coffee and look out at the dark.',
-        'You sit near them. The youngest, a gangling boy with a bandaged thumb, is talking in a low voice: _"...I tell you it wasn\'t the thunder. Three nights back at Birch Creek, the whole herd went at once. There was a string of little lights, low down, going northwest right into the wind. Every steer in the bunch turned and ran from them. Lost a day rounding them."_',
+        'You sit near them. The youngest, a gangling boy with a bandaged thumb, is talking in a low voice: _"...I tell you it wasn\'t the thunder. Three nights back at Birch Creek, the whole herd went at once. There was a little light, low down, going north right into the wind. Every steer in the bunch turned and ran from it. Lost a day rounding them."_',
         'The older men say nothing. One of them crosses himself with the hand holding the cup.'
       ],
       choices: [{ label: 'Look around the room', goto: 'dh' }]
@@ -503,7 +503,7 @@ const STORY = {
           { label: 'Pry open the crate marked for J. Kral', goto: 'crate', requires: { item: 'knife', clue: 'kral_order' }, sub: true, id: 'crate', once: true,
             check: { skill: 'Stealth', pass: 'crate_ok', fail: 'crate_fail' }, tag: 'from your belongings' },
           { label: 'Sit by the stove with the old man', goto: 'oldtimer', sub: true, id: 'oldtimer', once: true },
-          { label: 'Ask the old man about the lights', goto: 'oldtimer_light', requires: { clue: 'pale_light' }, sub: true, id: 'oldtimer_light', once: true, tag: 'from your notebook' },
+          { label: 'Ask the old man about the light', goto: 'oldtimer_light', requires: { clue: 'pale_light' }, sub: true, id: 'oldtimer_light', once: true, tag: 'from your notebook' },
           { label: 'Back to the street', goto: 'hub' }
         );
         return out;
@@ -571,7 +571,7 @@ const STORY = {
       effects: [{ clue: 'old_light' }],
       text: [
         'The knife stops. Hobe studies you for a long moment.',
-        '_"You saw them, did you? Going up northwest."_ He nods slowly. _"Twice this month I seen \'em. Last time from right here, through that window, strung out like geese. I counted nine. They go slow, and the wind don\'t move \'em. Don\'t you follow. Lights that lead you off a trail always lead somewhere, and it ain\'t home."_',
+        '_"You saw it, did you? Going up north."_ He nods slowly. _"Twice this month I seen it. Once from right here, through that window. Just the one. It goes slow, and the wind don\'t move it. Don\'t you follow it. Lights that lead you off a trail always lead somewhere, and it ain\'t home."_',
         'He goes back to whittling, and does not speak again.'
       ],
       choices: [{ label: 'Go back to the counter', goto: 'store' }]
@@ -600,7 +600,7 @@ const STORY = {
       effects: [{ clue: 'cattle_north' }],
       text: [
         'At the fence rail you watch the last of the herd crowd into the pens. The bawling dies slowly, in waves, until the pens go nearly quiet.',
-        'Then you notice it. Every steer in the yard is standing with its head turned northwest, toward the mountains behind the black line of the pines. Six hundred animals, and not one is chewing or shifting. They are staring at something beyond the town that you cannot see.',
+        'Then you notice it. Every steer in the yard is standing with its head turned north, toward the mountains behind the black line of the pines. Six hundred animals, and not one is chewing or shifting. They are staring at something beyond the town that you cannot see.',
         'A drover beside you spits. _"Been like that since Birch Creek,"_ he says. _"Don\'t put your hand near them. They\'ll go off like powder."_'
       ],
       choices: [{ label: 'Step away from the fence', goto: 'bunk' }]
@@ -1065,8 +1065,8 @@ const STORY = {
       text: s => [
         (s.flags.lodge_hotel ? 'You lift the edge of the curtain and look out.' : s.flags.lodge_bunk ? 'You ease up beside the cot, push aside the flour-sack curtain on the one small window and look out.' : 'You get up from the bench, step to the depot window and wipe a clear patch in the frosted glass. Kolb does not look up.') + ' The town is black. The yard lamps are out and the tracks shine like two wet knives.',
         has(s, 'pale_light')
-          ? 'Far to the northwest, the string of pale lights again, nine of them, filing toward the mountains. Down in the stockyard, six hundred cattle begin to bawl at once and stop, as though a door had closed. The last light lingers on the pines, and goes out.'
-          : 'Far to the northwest, a string of low pale lights. They have no flame, and they do not flicker. You count nine as they drift toward the mountains, against the wind. In the stockyard six hundred cattle begin to bawl at once and stop, as though a door had closed.'
+          ? 'Far to the north, the pale light again, alone. It is a little farther on than before, as though it has somewhere to be. Down in the stockyard, six hundred cattle begin to bawl at once and stop, as though a door had closed. The light lingers on the pines, and goes out.'
+          : 'Far to the north, one low pale light. It has no flame, and it does not flicker. It drifts toward the mountains, against the wind, and sinks behind the pines. In the stockyard six hundred cattle begin to bawl at once and stop, as though a door had closed.'
       ],
       choices: s => [{ label: curtainLabel(s), goto: 'night' }]
     },
