@@ -71,6 +71,8 @@ const CLUES = {
                  d: 'Pencilled on a yellow form: CLAY STEERS FOUR ELEVEN W FAIR. Not the railroad\'s language.' },
   cahill:      { t: 'Bryce "The Ghost-Slinger" Cahill', w: 'Depot',
                  d: 'Texas gunman, about 40, tall, pale-eyed, soft-spoken, left-handed, gray duster. The Great Northern pays $1,000 for him, dead or alive.' },
+  crew_freight:{ t: 'Six parcels waiting for the chalet crew', w: 'Depot',
+                 d: 'Held in the express office, none collected: J. Kral\'s transit and level, A. Pell\'s chisels, W. Pardee\'s parcel from Amarillo, E. Sorensen\'s boots, D. Kittredge\'s overcoat and L. Brannigan\'s fiddle. A man who orders boots by mail does not walk away from them.' },
   milk_cans:   { t: 'Sealed milk cans for a dairy with no cows', w: 'Depot',
                  d: 'The express room holds milk cans wired shut and chalked HIGH LINE DAIRY, BROWNING. Nothing in them sloshes like milk.' },
   /* ---- Divide House */
@@ -82,7 +84,7 @@ const CLUES = {
                  d: 'A drover says the herd stampeded three nights back, at Birch Creek, from a single low, pale light drifting north against the wind.' },
   /* ---- General store */
   kral_order:  { t: 'An uncollected order for J. Kral', w: 'General Store',
-                 d: 'A crate of supplies has sat behind the counter for weeks, marked for "J. Kral, foreman, chalet crew." The crew never came through town to collect it.' },
+                 d: 'A crate of supplies has sat behind the counter for weeks, marked for "J. Kral, foreman, chalet crew." The crew never came through town to collect it, and letters are held for five more men: Pell, Pardee, Sorensen, Kittredge and Brannigan.' },
   clay_wed:    { t: 'The freighters\' day names: Clay is Wednesday', w: 'General Store',
                  d: 'Teamsters use Abe, Bess, Clay, Dora, Eli, Fay and Gus for Monday through Sunday on their tally slips. Clay is Wednesday: today.' },
   old_light:   { t: 'Old Hobe has seen the light too', w: 'General Store',
@@ -115,9 +117,9 @@ const CLUES = {
                  d: 'From the hayloft I watched Maggie carry a covered pail to the section house and come back with an empty one. The lid had a small RR chalked on it.' },
   /* ---- Railhead Hotel */
   register_kral:{ t: 'J. Kral\'s rooms are still held', w: 'Railhead Hotel',
-                 d: 'The register shows the chalet crew signed in during June: "Back by Sept. 1. Hold rooms." In red pencil beside it: "Held. Unclaimed."' },
+                 d: 'The register shows six men of the chalet crew signed in during June: J. Kral, A. Pell, W. Pardee, E. Sorensen, D. Kittredge and L. Brannigan. "Back by Sept. 1. Hold rooms." In red pencil beside it: "Held. Unclaimed."' },
   kral_coats:  { t: 'The crew left their winter coats behind', w: 'Railhead Hotel',
-                 d: 'Greta Lindqvist keeps the chalet crew\'s winter coats in her storeroom. They meant to be home before the snow and left them to collect on the way down.' },
+                 d: 'Greta Lindqvist keeps the chalet crew\'s six winter coats in her storeroom, each with a name pinned in the collar. They meant to be home before the snow and left them to collect on the way down.' },
   kolb_newcomer:{ t: 'Kolb came in late July and signs himself "K."', w: 'Railhead Hotel',
                  d: 'Mrs. Lindqvist says Ezra Kolb came in on a freight with no luggage and has never eaten in town. He signs for his own freight with a single letter: K.' },
   stage_short: { t: 'The Barr pay house has shut its doors', w: 'Railhead Hotel',
@@ -368,10 +370,13 @@ const STORY = {
 
     express_ok: {
       location: 'Great Northern Depot', title: 'The Express Room',
-      effects: [{ clue: 'milk_cans' }],
+      effects: [{ clue: 'milk_cans' }, { clue: 'crew_freight' }],
       text: [
         'The express room door stands ajar, and the clerk has gone to the privy. A dozen milk cans wait on a hand truck, each wired shut with a lead seal, each chalked HIGH LINE DAIRY, BROWNING.',
-        'You have not seen a cow in town that was not bound for the slaughterhouse. You tip a can with your boot. Whatever is inside is thinner than milk, and it smells, very faintly, of rye.'
+        'You have not seen a cow in town that was not bound for the slaughterhouse. You tip a can with your boot. Whatever is inside is thinner than milk, and it smells, very faintly, of rye.',
+        'On the wall hangs a board of HOLD FOR PICKUP slips, most of them curled and dated before the first of September. Six are for the chalet crew, in the clerk\'s pencil:',
+        '!J. KRAL: transit and level, repaired, Spokane. A. PELL: box of chisels and rasps, Barre, Vt. W. PARDEE: parcel, Amarillo, Tex. E. SORENSEN: boots, Sears Roebuck, Chicago. D. KITTREDGE: overcoat, Montgomery Ward. L. BRANNIGAN: fiddle in a case, Great Falls.',
+        'Every one is uncollected. A man who orders boots by mail does not walk away from them.'
       ],
       choices: [{ label: 'Go back to the depot floor', goto: 'depot' }]
     },
@@ -526,7 +531,8 @@ const STORY = {
       text: [
         'The storekeeper stops counting. _"The chalet boys? Been expecting them a fortnight. Their foreman, Mr. Kral, left a standing order: lamp oil, flour, a keg of nails, and some blasting powder for the last of the stonework. Crate\'s been sitting back there since the twenty-fifth of August."_ He nods at a box in the corner with a tag on it.',
         '_"They always came through here on their way south. Not this time. Company says they drew their pay at Barr. So where are they? I\'d like to know myself. Mr. Kral owes me for the freight."_',
-        'The tag on the crate reads: J. KRAL, FOREMAN. CHALET CREW. HOLD.'
+        'The tag on the crate reads: J. KRAL, FOREMAN. CHALET CREW. HOLD.',
+        'He sees you looking at the mail pigeonholes behind him. _"Letters for the lot of them, held since August. Mr. Kral. Pell, the mason. Pardee, Sorensen, Kittredge, Brannigan. Pardee gets one from Texas every second week, in a woman\'s hand. She will be wondering."_'
       ],
       choices: [{ label: 'Go back to the counter', goto: 'store' }]
     },
@@ -828,7 +834,7 @@ const STORY = {
       location: 'The Railhead Hotel', title: 'The Register',
       effects: [{ clue: 'register_kral' }],
       text: [
-        'While Mrs. Lindqvist is busy with a telegram boy, you turn the ledger to the lamp. The June page is in a blunt carpenter\'s hand: _J. Kral, Chalet Crew. Rms 3 and 4. Back by Sept. 1. Hold rooms._',
+        'While Mrs. Lindqvist is busy with a telegram boy, you turn the ledger to the lamp. The June page is in a blunt carpenter\'s hand: _J. Kral, Chalet Crew. Rms 3 and 4. Back by Sept. 1. Hold rooms._ Under it, five more names in five different hands: _A. Pell. W. Pardee. E. Sorensen. D. Kittredge. L. Brannigan._',
         'In red pencil beside it, in Lindqvist\'s hand: _Held. Unclaimed._'
       ],
       choices: [{ label: 'Step away from the desk', goto: 'hotel' }]
@@ -861,7 +867,8 @@ const STORY = {
       effects: [{ clue: 'kral_coats' }],
       text: [
         'You ask about the chalet crew. Greta Lindqvist\'s face changes. _"J. Kral and his boys. Good men, and regular as a clock. They left their winter coats in my storeroom in June, to be collected on the way down. They meant to be home before snow."_',
-        'She shakes her head. _"They were to come down by the first. Nobody has come down. I haven\'t let those rooms, and I haven\'t sent for the company, and I don\'t know why I haven\'t."_'
+        'She shakes her head. _"They were to come down by the first. Nobody has come down. I haven\'t let those rooms, and I haven\'t sent for the company, and I don\'t know why I haven\'t."_',
+        'She takes you through to the storeroom. Six heavy coats hang on pegs, and in every collar a name is pinned on a card: Kral, Pell, Pardee, Sorensen, Kittredge, Brannigan.'
       ],
       choices: [{ label: 'Step away from the desk', goto: 'hotel' }]
     },

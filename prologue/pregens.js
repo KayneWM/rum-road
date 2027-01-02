@@ -78,6 +78,7 @@ Object.assign(CLUES, {
   doc_kolb:    { who: 'nell', w: 'Depot', t: 'Kolb\'s calm is an act', d: 'His pulse was racing under a still face, and his fingertips are nipped white.' },
   doc_crane:   { who: 'nell', w: 'Depot', t: 'Dr. Crane\'s recent patients', d: 'Crane has been stitching men with burns and rope scars who give false names and pay cash.' },
   doc_drover:  { who: 'nell', w: 'Divide House', t: 'Where the light went', d: 'Once his thumb was dressed, the drover drew it: the light was headed for the high bench above St. Mary.' },
+  pardee_cousin:{ who: ['rourke', 'wake', 'annie'], cls: CLS.police, w: 'Depot, Store or Hotel', t: 'Walt Pardee is Cahill\'s cousin', d: 'Pardee, of Amarillo, is on the chalet crew. In my line of work it is well known that Bryce Cahill has a cousin by that name. Someone got Cahill up here, and a cousin on the crew is how.' },
   gun_cahill:  { who: 'rourke', w: 'Depot', t: 'How Cahill works', d: 'Cahill takes the high ground, gives one warning, and never works without a lead or a connection. Someone got him up here. Someone who knew how to reach him.' },
   gun_strangers:{ who: 'rourke', w: 'Divide House', t: 'The strangers were hired guns', d: 'Magee says they wore their holsters low and were hunting a Texan on a pale horse. Road men, sent after someone.' },
   cora_waybill:{ who: 'cora', w: 'Depot', t: 'RR waybills to Chicago', d: 'Company waybills for curio crates, shipper H. Wren, each with a small "RR" in the corner. Some have a spiral too.' },
@@ -199,7 +200,7 @@ scene('depot', 'c_waybill', 'cora', 'Show your company card and ask for the wayb
   text: ['The express clerk reads _Great Northern, Special Agent_ and stands a little straighter. He gives you the book and the room.',
     'Sealed milk cans for a dairy in Browning, smelling faintly of rye. And a run of waybills for curio crates, shipper H. Wren, each marked _RR_. Beside a few, someone has drawn a spiral.'] });
 scene('hotel', 'c_register', 'cora', 'Tell Mrs. Lindqvist you are on railway business', { cls: CLS.pi, clsLabel: 'Tell Mrs. Lindqvist you are here on Mr. Pryce\'s business', action: true, clues: ['register_kral', 'kral_coats'], location: 'The Railhead Hotel', title: 'The Books', back: 'Step away from the desk',
-  text: ['She turns the ledger around herself. _"Rooms three and four, J. Kral and crew. Back by the first. Held, unclaimed. Their winter coats are still in my storeroom."_'] });
+  text: ['She turns the ledger around herself. _"Rooms three and four. J. Kral, A. Pell, W. Pardee, E. Sorensen, D. Kittredge, L. Brannigan. Back by the first. Held, unclaimed. Their winter coats are still in my storeroom."_'] });
 scene('livery', 'a_bay', 'annie', 'Go into the stall and settle the riderless bay', { action: true, clues: ['annie_rope', 'bay_gelding'], location: 'The Livery Barn', title: 'Easy, Now', back: 'Step back into the aisle',
   text: ['You have gentled worse. The bay lets you run a hand down his neck and look over the tack hung beside him. The reins are snapped short against a hard knot.',
     'He was tied somewhere, and something frightened him enough to break free. Nobody came to untie him.'] });
@@ -220,3 +221,50 @@ scene('depot', 'f_cans', 'frank', 'Show your commission and have a milk can open
     'By the time you straighten up, the boy who sweeps the platform is running for town.'] });
 scene('maggie', 'f_maggie', 'frank', 'Lay your commission on the bar', { show: true, clues: ['fed_maggie', 'maggie_road'], location: 'The Divide House', title: 'Cards on the Bar', back: 'Put it away', to: 'dh',
   text: ['Maggie reads it without touching it. The piano stops. _"The Rudd outfit fills my back room, and it all comes up the Road. That\'s all you get, and I\'ve a living to make."_'] });
+
+
+/* ---- recognition: some investigators know the name Pardee ----
+   Anyone who travels in rough company knows Bryce Cahill has a cousin called
+   Walt Pardee. When one of them reads the crew's names, they place it. */
+function recognize(nodeId) {
+  const n = STORY.nodes[nodeId], old = n.text;
+  n.effects = (n.effects || []).concat([{ clue: 'pardee_cousin', if: { who: ['rourke', 'wake', 'annie'], cls: CLS.police } }]);
+  const full = {
+    rourke: 'Pardee, of Amarillo. You know the name, and it takes a moment to place it. A quiet young man who went north for steady wages, and a cousin on his mother\'s side to Bryce Cahill. You heard it across a poker table in the Panhandle, years ago.',
+    wake:   'Pardee, Amarillo, Texas. You read the wanted circulars on the sheriff\'s wall until you could recite them, and Cahill\'s bulletin lists one known kin: a cousin, W. Pardee, of Amarillo. Your mouth goes dry.',
+    annie:  'Pardee. On the rodeo circuit you hear about everyone. A Walt Pardee of Amarillo used to ride broncs at the Fort Worth show, and bragged about his cousin Bryce, the one the law wanted. It is not a common name.',
+    police: 'Pardee, Amarillo. You handled a circular once that listed Cahill\'s known kin: a cousin, W. Pardee, of Amarillo. It is not a common name.'
+  };
+  const echo = 'Pardee again. Cahill\'s cousin.';
+  n.text = s => {
+    const base = (typeof old === 'function' ? old(s) : old).slice();
+    const key = s.pregen === 'custom' ? (s.custom && CLS.police.includes(s.custom.cls) ? 'police' : null) : (full[s.pregen] ? s.pregen : null);
+    if (!key) return base;
+    return base.concat(s.fresh.includes('pardee_cousin') ? full[key] : echo);
+  };
+}
+['express_ok', 'store_crew', 'register_ok', 'teague_kral'].forEach(recognize);
+
+
+/* ---- a line of arrival text just for each pre-gen (custom characters skip it) ---- */
+const ARRIVE = {
+  mary:  'In your coat pocket the Agency\'s dismissal letter crackles when you move, and you wonder whether this town will see a badge in you, or only the woman who lost one.',
+  nell:  'You shift the doctor\'s bag to your other hand, its weight a comfort, and hope that whatever waits at the end of this line needs a physician more than it needs a coroner.',
+  rourke:'Your hands drift to the worn butts of the paired Colts, a habit from a hundred towns that looked just like this one, and you wonder who is paying to keep this one quiet.',
+  cora:  'You run a thumb over the credential in your breast pocket. A railroad that sends for a detective by telegram has already decided it has a problem it would rather not name.',
+  annie: 'You settle the Winchester\'s strap on your shoulder and judge the distances without meaning to: the water tower, the tree line, the black shoulder of the ridge. It is a rodeo habit, and depending on how things go, a useful one here as well.',
+  wake:  'The tin star is so new that it has not yet taken the shape of your pocket, and you hope nobody in town asks how it feels to wear a badge that has never been tested.',
+  frank: 'You have spent years learning how a town smells when it is hiding something, and Divide Junction has that feel. You keep your commission where no one can see it.',
+  ace:   'You tap the deck in your breast pocket, wondering how many in this town play cards for the money and how many play them for the talking.'
+};
+(function () {
+  const n = STORY.nodes.arrival, old = n.text, at = 'The desolate moment';
+  n.text = s => {
+    const base = (typeof old === 'function' ? old(s) : old).slice();
+    const line = ARRIVE[s.pregen];              // undefined for a custom character
+    if (!line) return base;
+    const i = base.findIndex(p => p.includes(at));
+    base.splice(i < 0 ? base.length : i + 1, 0, '>' + line);
+    return base;
+  };
+})();

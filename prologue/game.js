@@ -113,6 +113,7 @@
   }
   function applyEffects(list, out) {
     (list || []).forEach(e => {
+      if (e.if && !meets(e.if, S)) return;      // conditional effect: only for those who meet the requirement
       if (e.arrive) {                       // go to a location: spends a stop
         S.stops++; S.here = e.arrive; S.subs = 0;
         if (!S.visited.includes(e.arrive)) S.visited.push(e.arrive);
@@ -473,7 +474,7 @@
       const c = CLUES[id];
       if (!c.who) return true;
       if (S.pregen === 'custom') return !!(c.cls && S.custom && c.cls.includes(S.custom.cls));
-      return c.who === S.pregen;
+      return [].concat(c.who).includes(S.pregen);
     }).length;
   }
   // the player's investigator: a pre-gen, or the custom character
