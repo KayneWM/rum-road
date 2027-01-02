@@ -174,3 +174,11 @@ body{
 .cgo:hover,.cgo:focus-visible{background:linear-gradient(180deg,#3f4d59,#2d3740);outline:none}
 .cgo.not-ready{opacity:.6}
 .cskills>.cblurb{margin:0 0 14px}
+
+.cluck{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border:1px dashed var(--ink-soft);background:rgba(90,60,20,.06)}
+.cluck .cl-text{flex:1;min-width:200px}
+.cluck .cname{display:block;font-size:1rem}
+.cluck .chint{display:block;font-family:var(--narr);font-style:italic;font-size:.9rem;color:var(--ink-soft)}
+.cluck .btn-small{color:var(--ink);background:var(--paper);border-color:var(--ink-soft)}
+.cluck .btn-small:disabled{opacity:.6;cursor:default}
+.cl-res{font-size:1rem;min-width:9em}

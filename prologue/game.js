@@ -47,7 +47,7 @@
   /* -------------------------------------------------------------- state */
   function newState() {
     return {
-      node: 'title', pregen: null, custom: null, san: CONFIG.startSan, cash: CONFIG.startCash,
+      node: 'title', pregen: null, custom: null, luckRoll: null, san: CONFIG.startSan, cash: CONFIG.startCash,
       clues: [], items: [], flags: {}, visited: [],
       stops: 0,          // full choices spent so far
       here: null,        // id of the location the player is at (null = street)
@@ -231,7 +231,7 @@
     $('san-val').textContent = S.san;
     $('san-bar').style.width = Math.round(100 * S.san / CONFIG.maxSan) + '%';
     $('stat-san').classList.toggle('low', S.san <= 40);
-    $('cash-val').textContent = fmt(S.cash);
+    $('cash-val').textContent = S.pregen ? fmt(S.cash) : 'TBD';   // set once an investigator is chosen
 
     // stop / action budget (only while the player is at a location)
     const bud = $('budget');
@@ -355,6 +355,8 @@
       '<div class="cfield"><label for="c-class">Background</label><select id="c-class"><option value="">Choose a background</option>' + opts + '</select><p id="c-blurb" class="cblurb"></p></div>' +
       '<fieldset class="cskills"><legend>Strengths <span id="c-left" class="cleft"></span></legend>' +
       '<p class="cblurb">Each runs from ' + CUSTOM.min + ' to ' + CUSTOM.max + '. You have ' + CUSTOM.pool + ' points to share among them all, so no one is good at everything.</p>' + rows + '</fieldset>' +
+      '<div class="cluck"><div class="cl-text"><span class="cname">Luck</span><span class="chint">Fate decides this one. Roll three dice, multiply by five.</span></div>' +
+      '<button type="button" id="c-luck" class="btn-small">Roll your Luck</button><span id="c-luckres" class="cl-res"></span></div>' +
       '<p id="c-err" class="cerr" role="alert"></p>' +
       '<button type="submit" id="c-go" class="cgo">Begin as this investigator</button></form>';
     f.hidden = false;
@@ -365,6 +367,7 @@
       if (!$('c-class').value) return 'Choose a background.';
       for (const i of inputs) { const v = parseInt(i.value, 10);
         if (isNaN(v) || v < CUSTOM.min || v > CUSTOM.max) return i.dataset.skill + ' must be between ' + CUSTOM.min + ' and ' + CUSTOM.max + '.'; }
+      if (!S.luckRoll) return 'Roll your Luck.';
       if (total() > CUSTOM.pool) return 'You are ' + (total() - CUSTOM.pool) + ' points over. Lower something.';
       return '';
     };
@@ -377,12 +380,24 @@
       $('c-err').textContent = showErr ? problem() : '';
       $('c-go').classList.toggle('not-ready', !!problem());
     };
+    const showLuck = () => {
+      const r = S.luckRoll, b = $('c-luck');
+      if (r) { $('c-luckres').innerHTML = '3d6: ' + r.dice.join(' + ') + ' = ' + r.dice.reduce((a, c) => a + c, 0) + ', &times; 5 = <b>' + r.luck + '</b>'; b.disabled = true; b.textContent = 'Rolled'; }
+    };
+    $('c-luck').addEventListener('click', () => {
+      if (S.luckRoll) return;
+      const dice = [0, 0, 0].map(() => Math.floor(Math.random() * 6) + 1);
+      S.luckRoll = { dice, luck: dice.reduce((a, c) => a + c, 0) * 5 };
+      save(); showLuck(); refresh(false);
+    });
+    showLuck();
     f.addEventListener('input', () => refresh(false));
     f.addEventListener('change', () => refresh(false));
     $('cform').addEventListener('submit', e => {
       e.preventDefault(); refresh(true);
       if (problem()) return;
       const skills = {}; inputs.forEach(i => { skills[i.dataset.skill] = parseInt(i.value, 10); });
+      skills.Luck = S.luckRoll.luck;
       const cls = $('c-class').value;
       S.pregen = 'custom'; S.cash = CUSTOM.cash[cls] || CONFIG.startCash;
       S.custom = { name: $('c-name').value.trim().replace(/\s+/g, ' '), cls, role: cls, law: CUSTOM.law.includes(cls), skills };

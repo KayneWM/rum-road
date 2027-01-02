@@ -7,15 +7,27 @@
      who:     on a choice's requires, the id (or list of ids) that can see it
    ========================================================================== */
 const PREGENS = {
-  mary:  { name: 'Mary Spotted Elk', role: 'Former Agency police officer', cash: 800, skills: { 'Spot Hidden': 70, 'Listen': 70, 'Stealth': 55 } },
-  nell:  { name: 'Dr. Eleanor "Nell" Hartigan', role: 'Range doctor', cash: 1900, skills: { 'Psychology': 65, 'Spot Hidden': 65, 'Persuade': 55 } },
-  rourke:{ name: 'Jack "Dutch" Rourke', role: 'Gunslinger for hire', cash: 1200, skills: { 'Listen': 60 } },
-  cora:  { name: 'Cora Bell', role: 'Railway detective', cash: 1600, skills: { 'Spot Hidden': 65, 'Persuade': 55 } },
-  annie: { name: 'Annie Lindqvist', role: 'Cowgirl marksman', cash: 900, skills: { 'Spot Hidden': 70 } },
-  wake:  { name: 'Thomas Wake', role: 'Glacier County deputy', law: true, cash: 1000, skills: {} },
-  frank: { name: 'Frank Delacroix', role: 'Federal Prohibition officer', law: true, cash: 1400, skills: { 'Psychology': 55 } },
-  ace:   { name: 'Silas "Ace" McCallum', role: 'Cowboy gambler', cash: 1300, skills: { 'Luck': 75, 'Psychology': 60 } }
+  mary:  { name: 'Mary Spotted Elk', role: 'Former Agency police officer', cash: 800, item: 'own_letter', skills: { 'Luck': 50, 'Spot Hidden': 70, 'Listen': 70, 'Stealth': 55 } },
+  nell:  { name: 'Dr. Eleanor "Nell" Hartigan', role: 'Range doctor', cash: 1900, item: 'own_bag', skills: { 'Luck': 45, 'Psychology': 65, 'Spot Hidden': 65, 'Persuade': 55 } },
+  rourke:{ name: 'Jack "Dutch" Rourke', role: 'Gunslinger for hire', cash: 1200, item: 'own_colts', skills: { 'Luck': 55, 'Listen': 60 } },
+  cora:  { name: 'Cora Bell', role: 'Railway detective', cash: 1600, item: 'own_credential', skills: { 'Luck': 50, 'Spot Hidden': 65, 'Persuade': 55 } },
+  annie: { name: 'Annie Lindqvist', role: 'Cowgirl marksman', cash: 900, item: 'own_winchester', skills: { 'Luck': 45, 'Spot Hidden': 70 } },
+  wake:  { name: 'Thomas Wake', role: 'Glacier County deputy', law: true, cash: 1000, item: 'own_star', skills: { 'Luck': 70 } },
+  frank: { name: 'Frank Delacroix', role: 'Federal Prohibition officer', law: true, cash: 1400, item: 'own_commission', skills: { 'Luck': 55, 'Psychology': 55 } },
+  ace:   { name: 'Silas "Ace" McCallum', role: 'Cowboy gambler', cash: 1300, item: 'own_deck', skills: { 'Luck': 50, 'Psychology': 60 } }
 };
+
+/* Each pre-gen's own item (goes into the notebook's Belongings on arrival). */
+Object.assign(ITEMS, {
+  own_letter:     { t: 'Dismissal letter from the Agency', d: 'A folded letter on Blackfeet Agency paper, thanking you for your service as an Agency police officer and regretting that the position has been discontinued. You have read it often enough to know it by heart.' },
+  own_bag:        { t: 'Doctor\'s bag', d: 'Black cowhide, scarred by ten years of range roads. Forceps, carbolic, sutures, dressings, a little morphine, and the stethoscope your father gave you.' },
+  own_colts:      { t: 'Paired Colt revolvers', d: 'A matched pair of .45 Colts in cross-draw holsters, the bluing worn silver at the edges. You are known for using both.' },
+  own_credential: { t: 'Department of State credential', d: 'Special Agents\' Division, No. 0214, issued June 4, 1920, with the Chief Special Agent\'s signature. It opens doors that a Pinkerton card never did.' },
+  own_winchester: { t: 'Winchester Model 94 carbine', d: 'The prize rifle from the Choteau rodeo, its stock worn smooth and its sights set true. You have not missed with it in a long while.' },
+  own_star:       { t: 'Deputy\'s star and oath card', d: 'A tin star from the Glacier County sheriff\'s office and the card you signed when you were sworn. It still looks new.' },
+  own_commission: { t: 'Treasury commission', d: 'A commission from the Treasury Department\'s Prohibition Unit in a leather folder, with your photograph and a raised seal.' },
+  own_deck:       { t: 'Deck of cards', d: 'A worn Bicycle deck with one corner nicked on the ace of spades. It has sat in your breast pocket through more rooms than you would care to remember.' }
+});
 
 /* ---- "Make your own": what the form asks for ----
    Only some of these skills are ever rolled in the prologue. The rest are there
@@ -23,7 +35,7 @@ const PREGENS = {
    pre-generated investigators' scenes a custom character can also use (see the
    `cls` option of scene() below). */
 const CUSTOM = {
-  pool: 360, min: 15, max: 75, step: 5,
+  pool: 315, min: 15, max: 75, step: 5,
   classes: [
     { group: 'Investigators & Street Smarts', list: [
       ['Private Investigator', 'Hired to find what other people would rather keep hidden.'],
@@ -47,7 +59,6 @@ const CUSTOM = {
     ['Psychology',  'Knowing when someone is lying, or frightened'],
     ['Persuade',    'Bringing a stranger round to your side'],
     ['Stealth',     'Moving through a place unseen and unheard'],
-    ['Luck',        'Plain good fortune'],
     ['Library Use', 'Records, archives and old newspapers'],
     ['Ride',        'Staying in the saddle on a bad horse']
   ]
@@ -112,7 +123,7 @@ STORY.nodes.title.choices = [{ label: 'Choose your investigator', goto: 'choose'
 STORY.nodes.choose = {
   location: 'Rum Road', title: 'Who stepped off the train?', time: 'Dusk',
   text: ['Play the investigator you will bring to the table. Who you are changes what you can do tonight.'],
-  choices: Object.keys(PREGENS).map(id => ({ label: PREGENS[id].name + ', ' + PREGENS[id].role, goto: 'arrival', effects: [{ pregen: id }] }))
+  choices: Object.keys(PREGENS).map(id => ({ label: PREGENS[id].name + ', ' + PREGENS[id].role, goto: 'arrival', effects: [{ pregen: id }, { item: PREGENS[id].item }] }))
     .concat([{ label: 'Make your own investigator', goto: 'create', tag: 'your own' }])
 };
 STORY.nodes.create = {

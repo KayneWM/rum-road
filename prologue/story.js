@@ -275,10 +275,29 @@ const STORY = {
         { label: 'Read the notice board', goto: 'board', sub: true, id: 'board', once: true },
         { label: 'Glance at the wastebasket behind the counter', goto: 'wire', requires: { flag: 'kolb_busy' }, sub: true, once: true, id: 'wire',
           check: { skill: 'Spot Hidden', pass: 'wire_ok', fail: 'wire_fail' } },
+        { label: 'Poke through the unclaimed baggage in the corner', goto: 'baggage', sub: true, once: true, id: 'baggage',
+          check: { skill: 'Luck', pass: 'baggage_ok', fail: 'baggage_fail' } },
         { label: 'Look in at the express office', goto: 'express', sub: true, once: true, id: 'express',
           check: { skill: 'Spot Hidden', pass: 'express_ok', fail: 'express_fail' } },
         { label: 'Back to the street', goto: 'hub' }
       ]
+    },
+
+    baggage_ok: {
+      location: 'Great Northern Depot', title: 'Unclaimed',
+      effects: [{ cash: 200, note: 'You pocket what you find.' }],
+      text: [
+        'A pile of forgotten luggage sits behind the stove: a hatbox, a carpetbag with a broken clasp, a stiff canvas coat hung over a trunk. Nobody is watching. You turn out the coat pockets for the look of the thing, and your fingers close on two crumpled dollar bills and a pocketknife with no blade.',
+        'Whoever owned it is long gone. The money is yours now.'
+      ],
+      choices: [{ label: 'Go back to the depot floor', goto: 'depot' }]
+    },
+    baggage_fail: {
+      location: 'Great Northern Depot', title: 'Unclaimed',
+      text: [
+        'A pile of forgotten luggage sits behind the stove: a hatbox full of dead moths, a carpetbag, a canvas coat stiff with old rain. You go through what is not tied shut and find nothing of use. A railroad man is very polite about the fact that he is watching you do it.'
+      ],
+      choices: [{ label: 'Go back to the depot floor', goto: 'depot' }]
     },
 
     kolb_talk: {
@@ -1037,7 +1056,7 @@ const STORY = {
       choices: s => [
         { label: 'Look out into the night', goto: 'window', id: 'window', once: true },
         { label: 'Slip out and watch the west end of town', goto: 'eleven', requires: { clue: 'clay_wed' }, check: { skill: 'Stealth', pass: 'eleven_ok', fail: 'eleven_fail' }, id: 'eleven', once: true, tag: 'from your notebook' },
-        { label: 'Try to sleep', goto: 'morning' }
+        { label: 'Try to sleep', goto: 'sleep', check: { skill: 'Luck', pass: 'sleep_ok', fail: 'sleep_fail' } }
       ]
     },
     window: {
@@ -1073,12 +1092,24 @@ const STORY = {
       choices: s => [{ label: bedLabel(s), goto: 'night' }]
     },
 
+    sleep_ok: {
+      location: 'Divide Junction', title: 'Sleep', time: 'Night',
+      effects: [{ flag: 'slept_well' }, { san: +2, note: 'Against the odds, you sleep soundly.' }],
+      text: ['Somewhere past midnight the wind eases, and sleep takes you all at once, deep and dreamless, as though the night had decided to be kind.'],
+      choices: [{ label: 'Wake before dawn', goto: 'morning' }]
+    },
+    sleep_fail: {
+      location: 'Divide Junction', title: 'Sleep', time: 'Night',
+      text: ['You doze in snatches and wake every time to the wind in the walls. Once you are certain that something has walked past the window. It has not. By the small hours you have stopped pretending.'],
+      choices: [{ label: 'Wait for dawn', goto: 'morning' }]
+    },
+
     /* ------------------------------------------------------------ MORNING */
     morning: {
       location: 'Divide Junction', title: 'Thursday, September 9th', time: 'Before dawn',
       end: true,
       text: s => [
-        'You sleep badly, and wake before dawn to the sound of the wind in the eaves. It has risen in the night, and there is a taste of iron in it. To the west, the first Chinook clouds are banked against the peaks like a far-off range, with a sullen red glow under them.',
+        (s.flags.slept_well ? 'You wake before dawn to the sound of the wind in the eaves, rested, and the better for it.' : 'You sleep badly, and wake before dawn to the sound of the wind in the eaves.') + ' It has risen in the night, and there is a taste of iron in it. To the west, the first Chinook clouds are banked against the peaks like a far-off range, with a sullen red glow under them.',
         'By nine you will be sitting in the back room of the Divide House, across a table from Mr. Alden Pryce.',
         s.clues.length >= 6
           ? 'You know far more than you expected to at the end of your first evening, and you are not comforted by it.'
