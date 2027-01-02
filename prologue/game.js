@@ -10,6 +10,8 @@
      leave, or spend another stop to stay and take maxSub more.
    - A choice marked free:true never counts and stays available at the cap.
    - Any choice with an id and once:true disappears after it is taken.
+   - PUSH: a failed skill check may be pushed once in the whole evening. It is a
+     free reroll with no penalty. Once used (flags.pushUsed) it is gone for good.
    ========================================================================== */
 (function () {
   'use strict';
@@ -52,7 +54,8 @@
       stops: 0,          // full choices spent so far
       here: null,        // id of the location the player is at (null = street)
       subs: 0,           // actions taken during the current stop
-      notes: [], rolls: [], fresh: []
+      notes: [], rolls: [], fresh: [],
+      pending: null      // a failed check waiting on the push decision
     };
   }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -165,6 +168,7 @@
     // redirects (may bounce the player to another scene)
     if (node.redirect) { const r = node.redirect(S); if (r && r !== id) return enter(r, keep); }
     S.node = id;
+    if (id !== 'push') S.pending = null;
     S.notes = []; S.rolls = []; S.fresh = [];
     if (keep) { S.notes = keep.notes.slice(); S.rolls = keep.rolls.slice(); S.fresh = keep.fresh.slice(); }
     applyEffects(node.effects, S.notes);
@@ -177,6 +181,13 @@
     const fresh = [];
     if (choice.restart) { startOver(true); return; }
     if (choice.disabled) return;
+    if (choice.push) {                                  // spend the one push: a free reroll
+      const ck = S.pending && S.pending.check; if (!ck || S.flags.pushUsed) return;
+      S.flags.pushUsed = true;
+      const r = skillCheck(ck.skill, ck.hard); r.pushed = true;
+      enter(r.ok ? ck.pass : ck.fail, { notes: [], rolls: S.rolls.concat([r]), fresh: [] });
+      return;
+    }
     if (choice.cost) {
       changeCash(-choice.cost, notes);
     }
@@ -187,6 +198,11 @@
     if (choice.check) {
       const r = skillCheck(choice.check.skill, choice.check.hard);
       rolls.push(r);
+      if (!r.ok && !S.flags.pushUsed) {                 // offer the push before the failure plays out
+        S.pending = { check: choice.check, from: S.node };
+        enter('push', { notes, rolls, fresh });
+        return;
+      }
       target = r.ok ? choice.check.pass : choice.check.fail;
     }
     enter(target, { notes, rolls, fresh });
@@ -219,12 +235,12 @@
     if (r.kind === 'san') {
       return 'Sanity roll (' + r.target + '): <span class="die">' + r.die + '</span> ' + res + (r.loss ? ' &mdash; lose ' + r.loss + ' SAN' : ' &mdash; you hold steady');
     }
-    return esc(r.skill) + (r.hard ? ' (hard)' : '') + ' ' + r.target + ': <span class="die">' + r.die + '</span> ' + res;
+    return (r.pushed ? 'Pushed roll: ' : '') + esc(r.skill) + (r.hard ? ' (hard)' : '') + ' ' + r.target + ': <span class="die">' + r.die + '</span> ' + res;
   }
 
   function render(scrollTop) {
     const node = STORY.nodes[S.node];
-    $('location').textContent = smart(node.location || '');
+    $('location').textContent = smart((typeof node.location === 'function' ? node.location(S) : node.location) || '');
     $('title').textContent = smart(node.title || '');
     $('time-val').textContent = timeLabel(node);
 
@@ -500,7 +516,7 @@
     const v = S.stops;
     $('nb-progress').textContent = (who() ? who() + '. ' : '') + (v >= CONFIG.visitsBeforeNight
       ? 'Stops made: ' + v + ' of ' + CONFIG.visitsBeforeNight + '. Night has fallen.'
-      : 'Stops made: ' + v + ' of ' + CONFIG.visitsBeforeNight + '. Each stop has time for ' + CONFIG.maxSub + ' things.');
+      : 'Stops made: ' + v + ' of ' + CONFIG.visitsBeforeNight + '. Each stop has time for ' + CONFIG.maxSub + ' things.') + (S.flags.pushUsed ? ' Your push is spent.' : ' You still have one push in hand.');
     if (S.fresh.some(f => !f.startsWith('item:'))) { const b = $('clue-count'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   }
 

@@ -177,10 +177,21 @@ const STORY = {
       text: [
         '>Montana, September 1920. The war is two years over, the whole country has gone dry, and a telegram has called you to the end of the line.',
         'You will spend this evening in Divide Junction.',
-        '!Manage your Sanity and your money. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
+        '!Manage your Sanity and your money. You have three stops before night falls. At each stop there is time for two things. To do more in the same place, you must spend another stop. Choose with care, because no one can do everything. Once tonight, you may push a failed roll and try it again at no penalty. The notebook on the right fills as you learn, and what it holds can unlock new things to say or do.'
       ],
       choices: [
         { label: 'Step off the train', goto: 'arrival' }
+      ]
+    },
+
+    /* ------------------------------------------------------- PUSH A ROLL */
+    push: {
+      location: s => ((s.pending && STORY.nodes[s.pending.from]) || {}).location || '',
+      title: 'The Roll Fails',
+      text: ['!You may push this roll. You get one push for the whole evening. It is a free reroll, with no penalty if it fails again. Once it is spent, it is gone for every check that follows.'],
+      choices: s => [
+        { label: 'Push the roll and try again', push: true, tag: 'your one push' },
+        { label: 'Let it stand', goto: s.pending ? s.pending.check.fail : 'hub' }
       ]
     },
 
