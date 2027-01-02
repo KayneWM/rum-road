@@ -78,7 +78,7 @@ Object.assign(CLUES, {
   doc_kolb:    { who: 'nell', w: 'Depot', t: 'Kolb\'s calm is an act', d: 'His pulse was racing under a still face, and his fingertips are nipped white.' },
   doc_crane:   { who: 'nell', w: 'Depot', t: 'Dr. Crane\'s recent patients', d: 'Crane has been stitching men with burns and rope scars who give false names and pay cash.' },
   doc_drover:  { who: 'nell', w: 'Divide House', t: 'Where the light went', d: 'Once his thumb was dressed, the drover drew it: the light was headed for the high bench above St. Mary.' },
-  gun_cahill:  { who: 'rourke', w: 'Depot', t: 'How Cahill works', d: 'Cahill takes the high ground, gives one warning, and never works without a paymaster. Somebody hired him.' },
+  gun_cahill:  { who: 'rourke', w: 'Depot', t: 'How Cahill works', d: 'Cahill takes the high ground, gives one warning, and never works without a lead or a connection. Someone got him up here. Someone who knew how to reach him.' },
   gun_strangers:{ who: 'rourke', w: 'Divide House', t: 'The strangers were hired guns', d: 'Magee says they wore their holsters low and were hunting a Texan on a pale horse. Road men, sent after someone.' },
   cora_waybill:{ who: 'cora', w: 'Depot', t: 'RR waybills to Chicago', d: 'Company waybills for curio crates, shipper H. Wren, each with a small "RR" in the corner. Some have a spiral too.' },
   annie_rope:  { who: 'annie', w: 'Livery', t: 'The bay broke loose from a tie', d: 'The reins snapped against a fixed knot. Someone tied that horse up and never came back for it.' },
@@ -192,7 +192,7 @@ scene('piano', 'n_thumb', 'nell', 'Change the drover\'s dirty thumb bandage', { 
 
 /* ============================================================== OTHERS */
 scene('board', 'r_cahill', 'rourke', 'Think about how you would work, in his boots', { clues: ['gun_cahill'], location: 'Great Northern Depot', title: 'Professional Courtesy', back: 'Go back to the depot floor', to: 'depot',
-  text: ['You have heard of Cahill the way men in your trade hear of one another. He likes height. He gives one warning. He does not shoot for nothing, and he does not dig for gold. If he is here, somebody is paying him.'] });
+  text: ['You have heard of Cahill the way men in your trade hear of one another. He likes height. He gives one warning. He does not shoot for nothing, and he does not dig for gold. If he is here, someone got him here. Someone who knew how to reach him.'] });
 scene('magee', 'r_magee', 'rourke', 'Let him see how you wear your gun', { clues: ['gun_strangers', 'strangers'], location: 'The Divide House', title: 'Two of a Kind', back: 'Step away', to: 'dh',
   text: ['Magee\'s eyes drop to your holster and come up friendlier. _"Had two fellers in last week wore theirs like that. Wanted a grey rider, a Texan. Didn\'t ask was he well. Asked where he sleeps."_'] });
 scene('depot', 'c_waybill', 'cora', 'Show your company card and ask for the waybills', { cls: CLS.pi, clsLabel: 'Show your license and ask about the waybills', textCls: ['The express clerk reads _Private Investigator_ and frowns. You add that Mr. Pryce of the Great Northern sent for you, and he stands a little straighter. He gives you the book and the room.', 'Sealed milk cans for a dairy in Browning, smelling faintly of rye. And a run of waybills for curio crates, shipper H. Wren, each marked _RR_. Beside a few, someone has drawn a spiral.'], action: true, clues: ['cora_waybill', 'milk_cans'], location: 'Great Northern Depot', title: 'Company Business', back: 'Go back to the depot floor',
