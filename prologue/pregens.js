@@ -103,7 +103,7 @@ function add(id, list) {
    o.cls    (optional) custom-character classes that may also use it
    o.clsLabel / o.textCls   (optional) wording for the custom version */
 function scene(from, nodeId, who, label, o) {
-  const extra = Object.assign({}, o.action ? { sub: true } : {}, o.show ? { effects: [{ flag: 'badge_out' }] } : {});
+  const extra = Object.assign({}, o.action ? { sub: true } : {}, o.show ? { effects: [{ flag: 'badge_out' }], tag: 'your badge becomes known' } : {});
   const base = { goto: nodeId, id: nodeId, once: true };
   const list = [Object.assign({ label }, base, extra, { requires: Object.assign({ who }, o.requires) })];
   if (o.cls) {
@@ -137,7 +137,7 @@ STORY.nodes.badge = {
   location: 'Divide Junction, Montana', title: 'Your Badge', time: 'Dusk',
   text: ['A town on the take notices a badge. Worn openly, it will shut some mouths for the night. In your pocket, it can come out when you choose, and once shown it stays known.'],
   choices: [
-    { label: 'Pin it where it shows', goto: 'hub', effects: [{ flag: 'badge_out' }] },
+    { label: 'Pin it where it shows', goto: 'hub', effects: [{ flag: 'badge_out' }, { flag: 'badge_pinned' }] },
     { label: 'Keep it in your pocket', goto: 'hub' }
   ]
 };
@@ -149,7 +149,9 @@ STORY.nodes.badge = {
     c.id === cid ? Object.assign({}, c, { requires: Object.assign({}, c.requires, { notFlag: 'badge_out' }) }) : c);
 });
 const dhText = STORY.nodes.dh.text;
-STORY.nodes.dh.text = s => s.flags.badge_out ? dhText(s).concat('Talk drops as your badge catches the lamplight. It does not entirely start up again.') : dhText(s);
+STORY.nodes.dh.text = s => !s.flags.badge_out ? dhText(s) : dhText(s).concat(s.flags.badge_pinned
+  ? 'Talk drops as your badge catches the lamplight. It does not entirely start up again.'
+  : 'Word has got round town that you carry a badge. Talk drops as you come in, and does not entirely start up again.');
 
 /* ================================================================ MARY */
 scene('bunk', 'm_joseph', 'mary', 'Greet the hauler watering his mules', { action: true, clues: ['mary_joseph'], location: 'Stockyard', title: 'Joseph Many Guns', back: 'Leave him to his mules',
