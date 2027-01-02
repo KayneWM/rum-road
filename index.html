@@ -24,6 +24,8 @@ header .tag{letter-spacing:.3em;font-size:13px;text-transform:uppercase;font-fam
 nav{position:sticky;top:0;z-index:5;background:var(--paper2);border-bottom:2px solid var(--line);display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px}
 nav a{font:13px Verdana,sans-serif;text-transform:uppercase;letter-spacing:.08em;text-decoration:none;color:var(--brown);padding:6px 12px;border-radius:3px}
 nav a:hover{background:var(--paper);color:var(--red)}
+nav a.play{background:var(--red);color:#f6ead2}
+nav a.play:hover{background:var(--brown);color:#f6ead2}
 main{max-width:980px;margin:0 auto;padding:0 20px 60px}
 section{padding:36px 0;border-bottom:1px solid var(--line)}
 section h2{font-size:28px;margin:0 0 14px}
@@ -32,7 +34,7 @@ section h2{font-size:28px;margin:0 0 14px}
 <h1>Rum Road</h1>
 <p>Glacier National Park, Montana · September 1920</p>
 </header>
-<nav><a href="#arrival">Arrival</a><a href="#job">The Job</a><a href="#map">Map</a><a href="#law">The Law</a><a href="#pregens">Pregens</a></nav>
+<nav><a href="#arrival">Arrival</a><a href="#job">The Job</a><a href="#map">Map</a><a href="#law">The Law</a><a href="#pregens">Pregens</a><a href="prologue/" class="play">Play the Prologue</a></nav>
 <main>
 <section id="arrival">
 <style>.read{font-style:italic;border-left:4px solid var(--red);padding:4px 0 4px 22px;margin:0;font-size:18.5px;line-height:1.75}.read p{margin:0 0 14px}.read p:first-child::first-letter{font-size:3em;line-height:.8;float:left;padding:6px 8px 0 0;color:var(--red);font-style:normal;font-family:'Trebuchet MS',Verdana,sans-serif}</style>
@@ -45,6 +47,15 @@ section h2{font-size:28px;margin:0 0 14px}
 <p>Directly north beyond the town, a dark pine forest stretches for miles, standing in silent wait.</p>
 <p>The cold cuts through your coat, a promise of snow beneath the scent of woodsmoke. Beside you, the locomotive gives one long, lonely cry, making ready for its departure. The desolate moment is softened by the twinkling of piano keys from town, and you take a stride in that direction.</p>
 <p>The time to make your mark on this land has arrived.</p>
+</div>
+</section>
+
+<section id="play">
+<style>.playbox{background:var(--paper2);border:1px solid var(--line);border-left:5px solid var(--red);padding:18px 22px}.playbox p{margin:0 0 14px}.playbtn{display:inline-block;font:14px Verdana,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;background:var(--red);color:#f6ead2;padding:10px 20px;border-radius:3px}.playbtn:hover,.playbtn:focus-visible{background:var(--brown);outline:none}</style>
+<h2>Play the Prologue</h2>
+<div class="playbox">
+<p>Step off the train at Divide Junction and spend one evening in town before the meeting with Mr. Pryce. It is a short, solo, choose-your-path adventure: no combat, just talking to the locals, gathering clues and keeping your nerve. Play one of the pregenerated investigators, or make your own.</p>
+<a class="playbtn" href="prologue/">Begin the Prologue</a>
 </div>
 </section>
 
